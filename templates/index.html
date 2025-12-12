@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEMSU Online Voting System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1a237e;
+            --primary-light: #3949ab;
+            --primary-dark: #0d47a1;
+            --accent-color: #5c6bc0;
+            --text-light: rgba(255, 255, 255, 0.9);
+            --text-white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #1a237e 0%, #3949ab 50%, #5c6bc0 100%);
+            min-height: 100vh;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--text-white);
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(26, 35, 126, 0.95) 0%, rgba(57, 73, 171, 0.95) 50%, rgba(92, 107, 192, 0.95) 100%),
+                        url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            background-size: cover, 50px 50px;
+            overflow: hidden;
+        }
+
+        /* Animated background elements */
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: float 20s infinite linear;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-50px, -50px) rotate(360deg); }
+        }
+
+        /* Date Display */
+        .date-display {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        .date-display i {
+            font-size: 1.2rem;
+        }
+
+        .date-display .date-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .date-display .date-main {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .date-display .date-time {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Election Reminder */
+        .election-reminder {
+            position: relative;
+            margin: 2rem auto;
+            background: rgba(255, 193, 7, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4);
+            animation: pulseReminder 2s ease-in-out infinite;
+            color: #856404;
+            font-weight: 600;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .election-reminder i {
+            font-size: 1.5rem;
+            color: #ff6b00;
+        }
+
+        .reminder-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .reminder-main {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #856404;
+        }
+
+        .reminder-time {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            color: #856404;
+        }
+
+        @keyframes pulseReminder {
+            0%, 100% {
+                box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4);
+            }
+            50% {
+                box-shadow: 0 8px 35px rgba(255, 193, 7, 0.6), 0 0 0 5px rgba(255, 193, 7, 0.2);
+            }
+        }
+
+        /* Hero Content */
+        .hero-content {
+            position: relative;
+            z-index: 5;
+            max-width: 900px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        /* School Logo */
+        .school-logo {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 2rem;
+            animation: fadeInUp 1s ease-out 0.1s both;
+            filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.3));
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .school-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-tagline {
+            font-size: 1.5rem;
+            font-weight: 300;
+            margin-bottom: 1rem;
+            color: var(--text-light);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .hero-title {
+            font-size: 4.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            line-height: 1.2;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .hero-title .highlight {
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Vote Now Button */
+        .vote-now-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.25rem 3rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-white);
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 8px 25px rgba(238, 90, 111, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInUp 1s ease-out 0.6s both, pulse 2s ease-in-out infinite 2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vote-now-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .vote-now-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .vote-now-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(238, 90, 111, 0.6);
+        }
+
+        .vote-now-btn:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .vote-now-btn i {
+            font-size: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .vote-now-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 8px 25px rgba(238, 90, 111, 0.4);
+            }
+            50% {
+                box-shadow: 0 8px 35px rgba(238, 90, 111, 0.6), 0 0 0 10px rgba(238, 90, 111, 0.1);
+            }
+        }
+
+        /* Decorative Elements */
+        .hero-decoration {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .decoration-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            animation: floatCircle 15s infinite ease-in-out;
+        }
+
+        .decoration-circle:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .decoration-circle:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            top: 60%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+
+        .decoration-circle:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes floatCircle {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            50% {
+                transform: translate(30px, -30px) scale(1.1);
+            }
+        }
+
+        /* Navigation */
+        .nav-links {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 10;
+        }
+
+        .nav-link {
+            color: var(--text-white);
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-tagline {
+                font-size: 1.1rem;
+            }
+
+            .school-logo {
+                width: 120px;
+                height: 120px;
+                margin-bottom: 1.5rem;
+            }
+
+            .vote-now-btn {
+                padding: 1rem 2rem;
+                font-size: 1.1rem;
+            }
+
+            .date-display {
+                top: 1rem;
+                right: 1rem;
+                padding: 0.75rem 1rem;
+                font-size: 0.8rem;
+            }
+
+            .nav-links {
+                top: 1rem;
+                left: 1rem;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .nav-link {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .hero-tagline {
+                font-size: 1rem;
+                letter-spacing: 1px;
+            }
+
+            .school-logo {
+                width: 100px;
+                height: 100px;
+                margin-bottom: 1rem;
+            }
+
+            .date-display {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin: 1rem auto;
+                width: fit-content;
+            }
+
+            .election-reminder {
+                margin: 1.5rem auto;
+                padding: 0.75rem 1.5rem;
+                font-size: 0.9rem;
+            }
+
+            .reminder-main {
+                font-size: 1rem;
+            }
+
+            .reminder-time {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <!-- Decorative Elements -->
+        <div class="hero-decoration">
+            <div class="decoration-circle"></div>
+            <div class="decoration-circle"></div>
+            <div class="decoration-circle"></div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="nav-links">
+            <a href="/login" class="nav-link">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </nav>
+
+        <!-- Date Display -->
+        <div class="date-display">
+            <i class="fas fa-calendar-alt"></i>
+            <div class="date-text">
+                <div class="date-main" id="currentDate">Loading...</div>
+                <div class="date-time" id="currentTime">--:--:--</div>
+            </div>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="hero-content">
+            <div class="school-logo">
+                <img src="/static/images/nemsulogo.jpg" alt="NEMSU Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fas fa-university\' style=\'font-size: 4rem; color: rgba(255,255,255,0.9);\'></i>';">
+            </div>
+            <h2 class="hero-tagline">Vote now for better tomorrow</h2>
+            <h1 class="hero-title">
+                <span class="highlight">NEMSU</span> ONLINE VOTING SYSTEM
+            </h1>
+            
+            <!-- Election Reminder -->
+            <div class="election-reminder" id="electionReminder" style="display: none;">
+                <i class="fas fa-exclamation-circle"></i>
+                <div class="reminder-text">
+                    <div class="reminder-main" id="electionDate">ELECTION DAY</div>
+                    <div class="reminder-time" id="electionTime">VOTING IS UNTIL 3:00 PM ONLY</div>
+                </div>
+            </div>
+            
+            <a href="#" class="vote-now-btn" id="voteNowBtn" onclick="handleVoteNow(event)">
+                <i class="fas fa-vote-yea"></i>
+                <span>Vote Now!</span>
+            </a>
+        </div>
+    </section>
+
+    <script>
+        // Real-time date and time based on user location
+        function updateDateTime() {
+            const now = new Date();
+            
+            // Format date
+            const options = {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+            };
+            
+            const dateStr = now.toLocaleDateString('en-US', options);
+            document.getElementById('currentDate').textContent = dateStr;
+            
+            // Format time
+            const timeStr = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true,
+                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+            });
+            document.getElementById('currentTime').textContent = timeStr;
+        }
+
+        // Update date and time every second
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // Handle Vote Now button click
+        function handleVoteNow(event) {
+            event.preventDefault();
+            
+            // Check if user is authenticated by trying to fetch a protected endpoint
+            fetch('/api/user/vote-status')
+                .then(response => {
+                    if (response.ok) {
+                        // User is authenticated, redirect to candidates page
+                        window.location.href = '/candidates';
+                    } else {
+                        // User is not authenticated, redirect to login
+                        window.location.href = '/login';
+                    }
+                })
+                .catch(error => {
+                    // On error, redirect to login
+                    console.error('Auth check error:', error);
+                    window.location.href = '/login';
+                });
+        }
+
+        // Show timezone info on hover
+        document.getElementById('currentDate').addEventListener('mouseenter', function() {
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            this.title = `Timezone: ${timezone}`;
+        });
+
+        // Load and display election schedule
+        async function loadElectionSchedule() {
+            try {
+                const response = await fetch('/api/election-schedule');
+                const data = await response.json();
+                
+                if (data.success && data.election) {
+                    const election = data.election;
+                    const reminder = document.getElementById('electionReminder');
+                    const dateEl = document.getElementById('electionDate');
+                    const timeEl = document.getElementById('electionTime');
+                    
+                    if (election.end_datetime) {
+                        // Parse datetime
+                        const endDate = new Date(election.end_datetime);
+                        const dateStr = endDate.toLocaleDateString('en-US', { 
+                            month: 'long', 
+                            day: 'numeric',
+                            year: 'numeric'
+                        });
+                        const timeStr = endDate.toLocaleTimeString('en-US', {
+                            hour: 'numeric',
+                            minute: '2-digit',
+                            hour12: true
+                        });
+                        
+                        dateEl.textContent = `${dateStr.toUpperCase()} ELECTION DAY`;
+                        timeEl.textContent = `VOTING IS UNTIL ${timeStr.toUpperCase()} ONLY`;
+                        reminder.style.display = 'flex';
+                    } else if (election.end_date) {
+                        // Parse date only
+                        const endDate = new Date(election.end_date + 'T23:59:59');
+                        const dateStr = endDate.toLocaleDateString('en-US', { 
+                            month: 'long', 
+                            day: 'numeric',
+                            year: 'numeric'
+                        });
+                        
+                        dateEl.textContent = `${dateStr.toUpperCase()} ELECTION DAY`;
+                        timeEl.textContent = `VOTING IS UNTIL 11:59 PM ONLY`;
+                        reminder.style.display = 'flex';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading election schedule:', error);
+            }
+        }
+
+        // Load election schedule on page load
+        loadElectionSchedule();
+    </script>
+</body>
+</html>

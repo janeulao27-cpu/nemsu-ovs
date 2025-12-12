@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Election Results</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    #resultsContent {
+      max-width: 600px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .candidate {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .candidate:last-child {
+      border-bottom: none;
+    }
+    .name {
+      font-weight: bold;
+    }
+    .votes {
+      color: #555;
+    }
+    .abstain {
+      margin-top: 15px;
+      font-style: italic;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <h1>Live Election Results</h1>
+
+  <!-- ✅ Step 3: Container for results -->
+  <div id="resultsContent">
+    <p>Loading live results...</p>
+  </div>
+
+  <!-- ✅ Step 2: Script to update container with live data -->
+  <script>
+    // Connect to Flask's live stream
+    const source = new EventSource("/stream_results");
+
+    source.addEventListener("update", function(event) {
+      const data = JSON.parse(event.data);
+
+      // Target container
+      const resultsDiv = document.getElementById("resultsContent");
+      resultsDiv.innerHTML = "";
+
+      // Display each candidate
+      data.candidates.forEach(c => {
+        resultsDiv.innerHTML += `
+          <div class="candidate">
+            <span class="name">${c.name}</span>
+            (${c.year_level})
+            <span class="votes">- ${c.votes} votes</span>
+          </div>
+        `;
+      });
+
+      // Show abstain count
+      resultsDiv.innerHTML += `
+        <p class="abstain">Abstain votes: ${data.abstain}</p>
+      `;
+    });
+  </script>
+</body>
+</html>

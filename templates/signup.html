@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Sign Up</title>
+<style>
+body {
+  margin:0; font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#1a237e,#3949ab);
+  display:flex; justify-content:center; align-items:center; height:100vh; color:#fff;
+}
+.signup-container {
+  background:#fff; color:#333; padding:30px; border-radius:12px;
+  width:360px; text-align:center; box-shadow:0 8px 25px rgba(0,0,0,0.3);
+}
+h2 { margin-bottom:20px; }
+input, button {
+  width:90%; padding:12px; margin:8px 0; border-radius:25px; border:1px solid #ccc; outline:none;
+}
+input:focus { border-color:#3949ab; box-shadow:0 0 5px rgba(57,73,171,0.5); }
+button {
+  border:none; background:#3949ab; color:#fff; font-size:16px; cursor:pointer; transition:0.3s;
+}
+button:hover { background:#5c6bc0; transform:translateY(-2px); }
+a { display:block; margin-top:15px; text-decoration:none; color:#3949ab; }
+a:hover { text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<div class="signup-container">
+  <h2>Create Account</h2>
+  <form id="signupForm">
+    <input type="text" name="student_id" placeholder="Student ID" required>
+    <input type="password" name="password" placeholder="Password" required>
+    <button type="submit">Sign Up</button>
+  </form>
+  <a href="/">Already have an account? Login</a>
+</div>
+
+<script>
+const signupForm = document.getElementById("signupForm");
+
+signupForm.addEventListener("submit", async function(e){
+  e.preventDefault();
+  const formData = new FormData(this);
+
+  try {
+    // Send signup request
+    const resp = await fetch("/signup", { method: "POST", body: formData });
+    const data = await resp.json();
+    alert(data.message);
+
+    if(data.success){
+      // Auto-login student after signup
+      const loginData = new FormData();
+      loginData.append("student_id", formData.get("student_id"));
+      loginData.append("password", formData.get("password"));
+      loginData.append("is_admin", "0");
+
+      const loginResp = await fetch("/login", { method:"POST", body: loginData });
+      const loginJson = await loginResp.json();
+      if(loginJson.success){
+        window.location.href = loginJson.redirect;
+      } else {
+        alert("Signup succeeded, but login failed. Please login manually.");
+      }
+    }
+  } catch(err){
+    alert("Server error. Please try again.");
+  }
+});
+</script>
+
+</body>
+</html>

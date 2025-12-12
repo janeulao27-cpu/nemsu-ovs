@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Election Dashboard</title>
+  <style>
+    /* ---------------------- GENERAL STYLES ---------------------- */
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      margin: 0; 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    /* Animated Background Shapes */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+      animation: rotate 20s linear infinite;
+      z-index: 0;
+      pointer-events: none;
+    }
+    
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      opacity: 0.4;
+      z-index: 0;
+      pointer-events: none;
+      animation: patternMove 30s linear infinite;
+    }
+    
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    @keyframes patternMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(60px, 60px); }
+    }
+    
+    /* Floating decorative elements */
+    .floating-shapes {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.1;
+      animation: float 20s infinite ease-in-out;
+    }
+    
+    .shape-1 {
+      width: 300px;
+      height: 300px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      top: 10%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+    
+    .shape-2 {
+      width: 200px;
+      height: 200px;
+      background: linear-gradient(135deg, #f093fb, #4facfe);
+      top: 60%;
+      right: 10%;
+      animation-delay: 5s;
+    }
+    
+    .shape-3 {
+      width: 250px;
+      height: 250px;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      bottom: 10%;
+      left: 20%;
+      animation-delay: 10s;
+    }
+    
+    .shape-4 {
+      width: 150px;
+      height: 150px;
+      background: linear-gradient(135deg, #764ba2, #f093fb);
+      top: 30%;
+      right: 30%;
+      animation-delay: 15s;
+    }
+    
+    @keyframes float {
+      0%, 100% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+      25% {
+        transform: translate(50px, -50px) rotate(90deg);
+      }
+      50% {
+        transform: translate(-30px, -100px) rotate(180deg);
+      }
+      75% {
+        transform: translate(-80px, -30px) rotate(270deg);
+      }
+    }
+    
+    /* Glass morphism effect for main content */
+    .container {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+    header { 
+      background: linear-gradient(135deg, rgba(26, 35, 126, 0.95) 0%, rgba(57, 73, 171, 0.95) 100%); 
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: white; 
+      padding: 15px 20px; 
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+      opacity: 0.5;
+      z-index: -1;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .header-logo {
+      height: 60px;
+      width: auto;
+      object-fit: contain;
+    }
+    .header-center {
+      flex: 1;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 1.8rem; }
+    header p { margin: 5px 0 0; opacity: 0.9; font-size: 0.9rem; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-btn {
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+    .user-menu {
+      position: relative;
+    }
+    .user-initial {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      transition: all 0.3s;
+    }
+    .user-initial:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(1.1);
+    }
+    .user-dropdown {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      min-width: 150px;
+      display: none;
+      z-index: 1000;
+      overflow: hidden;
+    }
+    .user-dropdown.show {
+      display: block;
+    }
+    .user-dropdown a {
+      display: block;
+      padding: 12px 16px;
+      color: #333;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .user-dropdown a:hover {
+      background: #f0f0f0;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+      }
+      .header-left, .header-center, .header-right {
+        width: 100%;
+        justify-content: center;
+      }
+      .header-right {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .header-btn {
+        font-size: 12px;
+        padding: 6px 12px;
+      }
+      header h1 {
+        font-size: 1.4rem;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .card {
+        max-width: 100%;
+      }
+      #feedbackModal .modal-content,
+      #guidelinesModal .modal-content,
+      #faqsModal .modal-content {
+        width: 95%;
+        margin: 10% auto;
+        padding: 20px;
+      }
+    }
+    .container { 
+      max-width: 1200px; 
+      margin: 20px auto; 
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    h2 { 
+      margin: 40px 0 20px; 
+      color: #333; 
+      border-bottom: 3px solid transparent;
+      border-image: linear-gradient(90deg, #667eea, #764ba2, #f093fb) 1;
+      padding-bottom: 10px; 
+      text-align: center;
+      font-size: 1.5rem;
+      position: relative;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 2px;
+    }
+
+    /* ---------------------- GRID & CARDS ---------------------- */
+    .grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+      gap: 25px; 
+      margin-top: 20px;
+      justify-items: center;
+      align-items: start;
+    }
+    .position-section {
+      margin-bottom: 40px;
+      clear: both;
+      position: relative;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+    .card { 
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 25px; 
+      border-radius: 20px; 
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      text-align: center; 
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      width: 100%;
+      max-width: 280px;
+      min-width: 250px;
+      margin: 0;
+      box-sizing: border-box;
+      position: relative;
+      overflow: visible;
+    }
+    .card:hover { 
+      transform: translateY(-10px) scale(1.02); 
+      box-shadow: 0 20px 40px rgba(57, 73, 171, 0.4);
+      border-color: rgba(57, 73, 171, 0.5);
+      background: rgba(255, 255, 255, 0.95);
+    }
+    .card img { 
+      width: 140px; 
+      height: 140px; 
+      border-radius: 50%; 
+      object-fit: cover; 
+      margin: 0 auto 15px;
+      display: block;
+      border: 4px solid #3949ab;
+      background: linear-gradient(135deg, #3949ab, #5c6bc0);
+    }
+    
+    .card .candidate-avatar {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 3rem;
+      font-weight: bold;
+      border: 4px solid #3949ab;
+      background: linear-gradient(135deg, #3949ab, #5c6bc0);
+    }
+    .card h3 { 
+      margin: 10px 0 5px; 
+      color: #3949ab; 
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+    }
+    .card p { margin: 5px 0; color: #555; font-size: 0.9rem; }
+    .party { 
+      font-size: 14px; 
+      font-weight: bold; 
+      color: #28a745; 
+      margin-top: 5px;
+      padding: 4px 12px;
+      background: rgba(40, 167, 69, 0.1);
+      border-radius: 12px;
+      display: inline-block;
+    }
+    .course-info { color: #666; font-size: 0.85rem; }
+
+    /* ---------------------- BUTTONS ---------------------- */
+    .vote-btn { 
+      padding: 12px 24px; 
+      font-size: 16px; 
+      text-decoration: none; 
+      color: white; 
+      border-radius: 25px; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: inline-block; 
+      margin-top: 10px; 
+      cursor: pointer; 
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: none;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    .vote-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+    .vote-btn:hover::before {
+      left: 100%;
+    }
+    .vote-btn:hover { 
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+    }
+    .abstain-btn { background: #dc3545; }
+    .abstain-btn:hover { background: #c82333; }
+    .abstain-icon { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: white; color: #dc3545; margin-right: 8px; font-size: 14px; }
+
+    /* ---------------------- FOOTER ---------------------- */
+    footer { 
+      text-align: center; 
+      margin: 40px 20px; 
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    footer a { 
+      margin: 0 15px; 
+      text-decoration: none; 
+      color: #3949ab; 
+      cursor: pointer;
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: 8px;
+      transition: background 0.3s;
+    }
+    footer a:hover { 
+      background: #f0f0f0;
+      text-decoration: none;
+    }
+
+    /* ---------------------- MODALS ---------------------- */
+    .modal { 
+      display: none; 
+      position: fixed; 
+      z-index: 1000; 
+      left: 0; 
+      top: 0; 
+      width: 100%; 
+      height: 100%; 
+      background-color: rgba(0,0,0,0.6);
+      overflow-y: auto;
+    }
+    .modal-content { 
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      margin: 5% auto; 
+      padding: 30px; 
+      border-radius: 24px; 
+      width: 90%;
+      max-width: 500px;
+      text-align: center; 
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      animation: popup 0.3s ease;
+    }
+    .modal-content img { 
+      width: 180px; 
+      height: 180px; 
+      border-radius: 50%; 
+      object-fit: cover; 
+      margin-bottom: 20px; 
+      border: 4px solid #3949ab;
+    }
+    .close { 
+      color: #999; 
+      float: right; 
+      font-size: 28px; 
+      font-weight: bold; 
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+    .close:hover { color: #dc3545; }
+
+    /* ---------------------- FEEDBACK MODAL ---------------------- */
+    #feedbackModal .modal-content { width: 500px; position: relative; text-align: center; }
+    #feedbackModal .checkmark { font-size: 60px; color: #28a745; margin-bottom: 10px; }
+    #feedbackModal h2 { margin: 15px 0 5px; font-size: 24px; color: #3949ab; }
+    #feedbackModal .thank-you-message { 
+      margin: 15px 0 20px; 
+      color: #555; 
+      font-size: 16px; 
+      line-height: 1.6;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #3949ab;
+    }
+    #feedbackModal .privacy-message {
+      margin: 10px 0 20px;
+      color: #28a745;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    #ratings { display: flex; justify-content: center; gap: 15px; margin: 20px 0; }
+    #ratings span { 
+      transition: transform 0.2s, background 0.3s; 
+      padding: 15px; 
+      border-radius: 50%; 
+      cursor: pointer; 
+      font-size: 30px;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #ratings span:hover { transform: scale(1.2); background: #f0f0f0; }
+    #ratings span.selected { background: #3949ab; color: white; transform: scale(1.2); }
+    #feedbackComment { 
+      width: 100%; 
+      height: 80px; 
+      margin: 15px 0; 
+      padding: 12px; 
+      border: 2px solid #ddd; 
+      border-radius: 8px; 
+      resize: none;
+      font-family: inherit;
+    }
+    #feedbackComment:focus {
+      outline: none;
+      border-color: #3949ab;
+    }
+
+    @keyframes popup { 
+      from { transform: scale(0.8); opacity: 0; } 
+      to { transform: scale(1); opacity: 1; } 
+    }
+
+    /* Loading State */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+    .loading::after {
+      content: "...";
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+    @keyframes dots {
+      0%, 20% { content: "."; }
+      40% { content: ".."; }
+      60%, 100% { content: "..."; }
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+    .empty-state i {
+      font-size: 4rem;
+      color: #ddd;
+      margin-bottom: 20px;
+    }
+
+    /* Search/Filter */
+    .search-container {
+      max-width: 600px;
+      margin: 20px auto;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 15px 50px 15px 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 30px;
+      font-size: 16px;
+      transition: all 0.3s;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: rgba(57, 73, 171, 0.6);
+      box-shadow: 0 8px 24px rgba(57, 73, 171, 0.3);
+      background: rgba(255, 255, 255, 0.95);
+      transform: translateY(-2px);
+    }
+    .search-icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+    }
+
+    /* Filter buttons */
+    .filter-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 8px 16px;
+      border: 2px solid rgba(57, 73, 171, 0.5);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #3949ab;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: rgba(57, 73, 171, 0.9);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(57, 73, 171, 0.3);
+    }
+
+    /* Selected vote indicator */
+    .card.selected {
+      border-color: #28a745;
+      background: #f0f9f4;
+    }
+    .card.selected::after {
+      content: "✓";
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #28a745;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+    .card {
+      position: relative;
+    }
+    .vote-count-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(57, 73, 171, 0.9);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 15px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(5px);
+    }
+    .vote-count-badge i {
+      font-size: 0.7rem;
+    }
+
+    /* Smooth scroll */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3949ab;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Toast notifications */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #333;
+      color: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 2000;
+      animation: slideIn 0.3s ease;
+      max-width: 300px;
+    }
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    .toast.success {
+      background: #28a745;
+    }
+    .toast.error {
+      background: #dc3545;
+    }
+
+    /* Vote Status Banner */
+    .vote-status {
+      background: rgba(255, 243, 205, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 193, 7, 0.5);
+      border-radius: 16px;
+      padding: 15px;
+      margin: 20px 0;
+      text-align: center;
+      color: #856404;
+      box-shadow: 0 4px 16px rgba(255, 193, 7, 0.2);
+    }
+    .vote-status.voted {
+      background: rgba(212, 237, 218, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-color: rgba(40, 167, 69, 0.5);
+      color: #155724;
+      box-shadow: 0 4px 16px rgba(40, 167, 69, 0.2);
+    }
+
+    /* Statistics Section */
+    /* Winners Announcement Section */
+    .winners-section {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.95), rgba(255, 193, 7, 0.95));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      margin: 30px 0;
+      box-shadow: 0 8px 32px 0 rgba(255, 193, 7, 0.5);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      animation: winnerGlow 3s ease-in-out infinite;
+    }
+    
+    @keyframes winnerGlow {
+      0%, 100% {
+        box-shadow: 0 8px 32px 0 rgba(255, 193, 7, 0.5);
+      }
+      50% {
+        box-shadow: 0 12px 40px 0 rgba(255, 193, 7, 0.7), 0 0 20px rgba(255, 215, 0, 0.3);
+      }
+    }
+    
+    .winners-header {
+      text-align: center;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .winners-header h3 {
+      margin: 0;
+      color: #856404;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .winners-header h3 i {
+      color: #ff6b00;
+      animation: rotateTrophy 2s ease-in-out infinite;
+    }
+    
+    @keyframes rotateTrophy {
+      0%, 100% {
+        transform: rotate(0deg);
+      }
+      25% {
+        transform: rotate(-10deg);
+      }
+      75% {
+        transform: rotate(10deg);
+      }
+    }
+    
+    .winners-badge {
+      background: rgba(255, 255, 255, 0.9);
+      color: #856404;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin-left: 10px;
+      animation: pulseBadge 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes pulseBadge {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+    
+    .winners-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    
+    .winner-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      border: 3px solid rgba(255, 215, 0, 0.5);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .winner-card::before {
+      content: '👑';
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 2rem;
+      animation: floatCrown 2s ease-in-out infinite;
+    }
+    
+    @keyframes floatCrown {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-5px) rotate(5deg);
+      }
+    }
+    
+    .winner-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 12px 32px rgba(255, 193, 7, 0.4);
+      border-color: rgba(255, 215, 0, 0.8);
+    }
+    
+    .winner-photo-container {
+      position: relative;
+      margin: 0 auto 15px;
+      width: 120px;
+      height: 120px;
+    }
+    
+    .winner-photo {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #ffd700;
+      box-shadow: 0 4px 16px rgba(255, 215, 0, 0.5);
+    }
+    
+    .winner-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd700, #ffed4e);
+      color: #856404;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 2.5rem;
+      border: 4px solid #ffd700;
+      box-shadow: 0 4px 16px rgba(255, 215, 0, 0.5);
+      margin: 0 auto;
+    }
+    
+    .winner-name {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #856404;
+      margin-bottom: 8px;
+    }
+    
+    .winner-position {
+      font-size: 1.1rem;
+      color: #666;
+      font-weight: 600;
+      margin-bottom: 10px;
+      padding: 5px 15px;
+      background: rgba(255, 215, 0, 0.2);
+      border-radius: 20px;
+      display: inline-block;
+    }
+    
+    .winner-party {
+      font-size: 0.95rem;
+      color: #28a745;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    
+    .winner-votes {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #ff6b00;
+      margin-top: 10px;
+    }
+    
+    .winner-votes-label {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 5px;
+    }
+    
+    .no-winners {
+      text-align: center;
+      padding: 40px;
+      color: #856404;
+      font-size: 1.1rem;
+    }
+
+    .statistics-section {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 25px;
+      margin: 30px 0;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .statistics-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+    .statistics-header h3 {
+      margin: 0;
+      color: #3949ab;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.9rem;
+      color: #28a745;
+      font-weight: 500;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #28a745;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .total-votes-badge {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      }
+      50% {
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+      }
+    }
+    
+    /* Sparkle effects */
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0;
+      animation: sparkle 3s infinite;
+    }
+    
+    @keyframes sparkle {
+      0%, 100% {
+        opacity: 0;
+        transform: scale(0);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
+    /* Enhanced loading spinner */
+    .spinner {
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+      box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+    }
+    
+    /* Glow effect for selected cards */
+    .card.selected {
+      animation: glow 2s ease-in-out infinite;
+    }
+    
+    @keyframes glow {
+      0%, 100% {
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37), 0 0 0 0 rgba(40, 167, 69, 0.4);
+      }
+      50% {
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37), 0 0 20px 5px rgba(40, 167, 69, 0.6);
+      }
+    }
+    
+    /* Enhanced empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 40px;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .empty-state i {
+      font-size: 4rem;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 20px;
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    /* Enhanced grid with stagger animation */
+    .grid > * {
+      animation: fadeInUp 0.6s ease forwards;
+      opacity: 0;
+    }
+    
+    .grid > *:nth-child(1) { animation-delay: 0.1s; }
+    .grid > *:nth-child(2) { animation-delay: 0.2s; }
+    .grid > *:nth-child(3) { animation-delay: 0.3s; }
+    .grid > *:nth-child(4) { animation-delay: 0.4s; }
+    .grid > *:nth-child(5) { animation-delay: 0.5s; }
+    .grid > *:nth-child(6) { animation-delay: 0.6s; }
+    .grid > *:nth-child(7) { animation-delay: 0.7s; }
+    .grid > *:nth-child(8) { animation-delay: 0.8s; }
+    .grid > *:nth-child(n+9) { animation-delay: 0.9s; }
+    .position-stats {
+      margin-bottom: 30px;
+    }
+    .position-stats h4 {
+      color: #333;
+      margin: 0 0 15px 0;
+      font-size: 1.2rem;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #3949ab;
+    }
+    .candidate-stat {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px;
+      margin-bottom: 12px;
+      background: rgba(248, 249, 250, 0.8);
+      backdrop-filter: blur(5px);
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border-left: 4px solid transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .candidate-stat-photo-container {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .candidate-stat-photo {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #3949ab;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .candidate-stat-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+      border: 3px solid #3949ab;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .candidate-stat:hover {
+      transform: translateX(8px) scale(1.01);
+      box-shadow: 0 8px 24px rgba(57, 73, 171, 0.2);
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .candidate-stat.leading {
+      background: #f0f9f4;
+      border-left-color: #28a745;
+    }
+    .candidate-stat.leading::before {
+      content: "👑";
+      font-size: 1.5rem;
+    }
+    .candidate-stat-rank {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #3949ab;
+      min-width: 30px;
+      text-align: center;
+    }
+    .candidate-stat-info {
+      flex: 1;
+    }
+    .candidate-stat-name {
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+    }
+    .candidate-stat-party {
+      font-size: 0.85rem;
+      color: #666;
+    }
+    .candidate-stat-votes {
+      text-align: right;
+      min-width: 120px;
+    }
+    .vote-count {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #3949ab;
+    }
+    .vote-percentage {
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 5px;
+    }
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #3949ab, #5c6bc0);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    .progress-bar.leading {
+      background: linear-gradient(90deg, #28a745, #20c997);
+    }
+    .toggle-statistics {
+      background: #f0f0f0;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #3949ab;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    .toggle-statistics:hover {
+      background: #e0e0e0;
+    }
+    .statistics-content {
+      max-height: 600px;
+      overflow-y: auto;
+    }
+    .statistics-content.collapsed {
+      display: none;
+    }
+    .empty-statistics {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    /* Vote Progress Indicator */
+    .vote-progress {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 20px;
+      margin: 20px 0;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .vote-progress h4 {
+      margin: 0 0 15px 0;
+      color: #3949ab;
+    }
+    .progress-item {
+      margin-bottom: 15px;
+    }
+    .progress-item-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+      color: #666;
+    }
+    .progress-item-bar {
+      height: 10px;
+      background: #e0e0e0;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .progress-item-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3949ab, #5c6bc0);
+      transition: width 0.5s ease;
+      border-radius: 5px;
+    }
+
+    /* Smooth scroll indicator */
+    .scroll-to-top {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+    .scroll-to-top:hover {
+      background: linear-gradient(135deg, #764ba2, #667eea);
+      transform: translateY(-8px) scale(1.1);
+      box-shadow: 0 12px 32px rgba(102, 126, 234, 0.6);
+    }
+    .scroll-to-top.show {
+      display: flex;
+    }
+
+    /* Enhanced card animations */
+    .card {
+      animation: fadeInUp 0.5s ease;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+    }
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating Background Shapes -->
+  <div class="floating-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    <div class="shape shape-4"></div>
+  </div>
+
+<header>
+  <div class="header-left">
+    <img src="/static/images/nemsulogo.jpg" alt="NEMSU Logo" class="header-logo" onerror="this.style.display='none';">
+  </div>
+  <div class="header-center">
+    <h1>🗳️ Election Dashboard</h1>
+    <p>Cast your vote for your preferred candidates</p>
+  </div>
+  <div class="header-right">
+    <a href="#" class="header-btn" onclick="openModal('guidelinesModal'); return false;">
+      <i class="fas fa-book"></i> Guidelines
+    </a>
+    <a href="#" class="header-btn" onclick="openModal('faqsModal'); return false;">
+      <i class="fas fa-question-circle"></i> FAQs
+    </a>
+    <div class="user-menu">
+      <div class="user-initial" onclick="toggleUserMenu()" id="userInitialBtn">
+        {% if student_id %}{{ student_id[0]|upper }}{% else %}U{% endif %}
+      </div>
+      <div class="user-dropdown" id="userDropdown">
+        <a href="#" onclick="openModal('profileModal'); return false;">
+          <i class="fas fa-user"></i> Profile
+        </a>
+        <a href="/logout" onclick="return confirm('Are you sure you want to logout?')">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Vote Status Banner -->
+  <div id="voteStatusBanner" class="vote-status" style="display: none;">
+    <strong id="voteStatusText"></strong>
+  </div>
+
+  <!-- Winners Announcement Section -->
+  <div class="winners-section" id="winnersSection" style="display: none;">
+    <div class="winners-header">
+      <h3>
+        <i class="fas fa-trophy"></i> Election Winners
+        <span class="winners-badge">CONGRATULATIONS!</span>
+      </h3>
+    </div>
+    <div class="winners-content" id="winnersContent">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Determining winners...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real-time Voting Statistics -->
+  <div class="statistics-section" id="statisticsSection" style="display: none;">
+    <div class="statistics-header">
+      <h3>
+        <i class="fas fa-chart-line"></i> Live Voting Statistics
+        <span class="live-indicator">
+          <span class="live-dot"></span>
+          LIVE
+        </span>
+      </h3>
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <div class="total-votes-badge" id="totalVotesBadge">
+          <i class="fas fa-vote-yea"></i>
+          <span id="totalVotesCount">0</span> Total Votes
+        </div>
+        <button class="toggle-statistics" onclick="toggleStatistics()" id="toggleStatsBtn">
+          <i class="fas fa-chevron-up" id="toggleStatsIcon"></i>
+        </button>
+      </div>
+    </div>
+    <div class="statistics-content" id="statisticsContent">
+      <div id="statisticsData">
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Loading statistics...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filter -->
+  <div class="search-container" id="searchContainer" style="display: none;">
+    <input type="text" id="searchInput" class="search-input" placeholder="Search candidates by name, party, or course...">
+    <i class="fas fa-search search-icon"></i>
+  </div>
+  <div class="filter-buttons" id="filterButtons" style="display: none;"></div>
+
+  <!-- Candidates will be dynamically loaded here -->
+  <div id="candidatesContainer">
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Loading candidates...</p>
+    </div>
+  </div>
+
+  <!-- Vote Progress Indicator -->
+  <div class="vote-progress" id="voteProgress" style="display: none;">
+    <h4><i class="fas fa-tasks"></i> Voting Progress</h4>
+    <div id="voteProgressContent"></div>
+  </div>
+
+  <!-- Review Votes Section -->
+  <footer>
+    <div style="margin-bottom: 20px;">
+      <h3 style="color: #3949ab; margin-bottom: 15px;">Review Your Votes</h3>
+      <div id="reviewVotesList" style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: left; max-width: 600px; margin-left: auto; margin-right: auto;">
+        <p style="color: #666; text-align: center;">No votes selected yet</p>
+      </div>
+      <button class="vote-btn" onclick="submitVotes()" id="submitVotesBtn" style="font-size: 18px; padding: 15px 40px;">
+        <i class="fas fa-check-circle"></i> Submit Votes
+      </button>
+    </div>
+    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd;">
+      <a href="/logout" onclick="return confirm('Are you sure you want to logout?')">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </a>
+    </div>
+  </footer>
+</div>
+
+<!-- Scroll to Top Button -->
+<div class="scroll-to-top" id="scrollToTop" onclick="scrollToTop()">
+  <i class="fas fa-arrow-up"></i>
+</div>
+
+<!-- Feedback Modal -->
+<div id="feedbackModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal('feedbackModal')">&times;</span>
+    <div class="checkmark">✓</div>
+    <h2>Thank You!</h2>
+    <div class="thank-you-message">
+      Thank You for using NEMSU Online Voting System. Your vote is private.
+    </div>
+    <div class="privacy-message">
+      <i class="fas fa-lock"></i> Your vote has been securely recorded and is completely confidential.
+    </div>
+    <p style="margin: 20px 0 10px; color: #555;">Please rate your voting experience:</p>
+    <div id="ratings">
+      <span onclick="selectRating('😞')" title="Very Poor">😞</span>
+      <span onclick="selectRating('😐')" title="Poor">😐</span>
+      <span onclick="selectRating('🙂')" title="Good">🙂</span>
+      <span onclick="selectRating('😊')" title="Very Good">😊</span>
+      <span onclick="selectRating('😍')" title="Excellent">😍</span>
+    </div>
+    <textarea id="feedbackComment" placeholder="Additional comments (optional)"></textarea>
+    <button class="vote-btn" onclick="submitFeedback()">Submit Feedback</button>
+  </div>
+</div>
+
+<!-- Guidelines Modal -->
+<div id="guidelinesModal" class="modal">
+  <div class="modal-content" style="max-width: 600px; text-align: left;">
+    <span class="close" onclick="closeModal('guidelinesModal')">&times;</span>
+    <h2 style="text-align: center; color: #3949ab; margin-bottom: 20px;">
+      <i class="fas fa-book"></i> Voting Guidelines
+    </h2>
+    <div style="line-height: 1.8; color: #555;">
+      <h3 style="color: #3949ab;">How to Vote:</h3>
+      <ol style="padding-left: 20px;">
+        <li>Review all candidates for each position by clicking on their cards.</li>
+        <li>Select your preferred candidate(s) for each position.</li>
+        <li>For Senator positions, you can vote for up to 9 candidates.</li>
+        <li>You may choose to abstain from voting for any position.</li>
+        <li>Review your selections in the "Review Your Votes" section at the bottom.</li>
+        <li>Click "Submit Votes" when you are ready to finalize your choices.</li>
+      </ol>
+      
+      <h3 style="color: #3949ab; margin-top: 25px;">Important Notes:</h3>
+      <ul style="padding-left: 20px;">
+        <li>Once submitted, your votes cannot be changed.</li>
+        <li>Your vote is completely private and confidential.</li>
+        <li>You can only vote once per election.</li>
+        <li>Make sure you have reviewed all candidates before submitting.</li>
+      </ul>
+    </div>
+    <div style="text-align: center; margin-top: 25px;">
+      <button class="vote-btn" onclick="closeModal('guidelinesModal')">Got it</button>
+    </div>
+  </div>
+</div>
+
+<!-- FAQs Modal -->
+<div id="faqsModal" class="modal">
+  <div class="modal-content" style="max-width: 600px; text-align: left;">
+    <span class="close" onclick="closeModal('faqsModal')">&times;</span>
+    <h2 style="text-align: center; color: #3949ab; margin-bottom: 20px;">
+      <i class="fas fa-question-circle"></i> Frequently Asked Questions
+    </h2>
+    <div style="line-height: 1.8; color: #555;">
+      <div style="margin-bottom: 20px;">
+        <h3 style="color: #3949ab;">Q: Can I change my vote after submitting?</h3>
+        <p style="margin-left: 20px;">A: No, once you submit your votes, they cannot be changed. Please review your selections carefully before submitting.</p>
+      </div>
+      
+      <div style="margin-bottom: 20px;">
+        <h3 style="color: #3949ab;">Q: Is my vote private?</h3>
+        <p style="margin-left: 20px;">A: Yes, your vote is completely private and confidential. No one can see how you voted.</p>
+      </div>
+      
+      <div style="margin-bottom: 20px;">
+        <h3 style="color: #3949ab;">Q: How many senators can I vote for?</h3>
+        <p style="margin-left: 20px;">A: You can vote for up to 9 senators.</p>
+      </div>
+      
+      <div style="margin-bottom: 20px;">
+        <h3 style="color: #3949ab;">Q: What does "Abstain" mean?</h3>
+        <p style="margin-left: 20px;">A: Abstaining means you choose not to vote for any candidate in that position. This is a valid choice.</p>
+      </div>
+      
+      <div style="margin-bottom: 20px;">
+        <h3 style="color: #3949ab;">Q: Can I vote multiple times?</h3>
+        <p style="margin-left: 20px;">A: No, you can only vote once per election. The system will prevent you from voting again after submission.</p>
+      </div>
+    </div>
+    <div style="text-align: center; margin-top: 25px;">
+      <button class="vote-btn" onclick="closeModal('faqsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Profile Modal -->
+<div id="profileModal" class="modal">
+  <div class="modal-content" style="max-width: 400px;">
+    <span class="close" onclick="closeModal('profileModal')">&times;</span>
+    <h2 style="text-align: center; color: #3949ab; margin-bottom: 20px;">
+      <i class="fas fa-user"></i> User Profile
+    </h2>
+    <div style="text-align: center; padding: 20px;">
+      <div style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, #3949ab, #5c6bc0); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; font-weight: bold; margin: 0 auto 20px;">
+        {% if student_id %}{{ student_id[0]|upper }}{% else %}U{% endif %}
+      </div>
+      <p style="font-size: 18px; color: #333; margin: 10px 0;"><strong>Student ID:</strong> {{ student_id }}</p>
+      <p style="color: #666; margin: 10px 0;">You are logged in as a regular voter.</p>
+    </div>
+    <div style="text-align: center; margin-top: 25px;">
+      <button class="vote-btn" onclick="closeModal('profileModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+<script>
+  // Store votes with candidate IDs
+  let votes = {};
+  let candidatesData = {};
+  let selectedRating = null;
+  let hasVoted = false;
+  let allCandidates = []; // Store flat list for search
+  let currentFilter = 'all';
+  let statisticsInterval = null;
+  let statisticsExpanded = true;
+  let voteCounts = {}; // Store vote counts by candidate ID
+
+  // Load candidates and vote status on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    checkVoteStatus();
+    loadCandidates();
+    setupSearch();
+    loadStatistics();
+    setupScrollToTop();
+    setupStatisticsAutoRefresh();
+    checkVotingTimeOnLoad();
+    setupVotingTimeCheck();
+  });
+
+  // Check voting time on page load
+  async function checkVotingTimeOnLoad() {
+    try {
+      const response = await fetch('/api/check-voting-time');
+      const data = await response.json();
+      
+      if (data.success && !data.can_vote) {
+        const banner = document.getElementById('voteStatusBanner');
+        const statusText = document.getElementById('voteStatusText');
+        banner.style.display = 'block';
+        banner.classList.add('voted');
+        statusText.innerHTML = `⚠️ ${data.message || 'Voting time has ended'}`;
+        document.getElementById('submitVotesBtn').style.display = 'none';
+        
+        // Disable all voting interactions
+        document.querySelectorAll('.card').forEach(card => {
+          card.style.pointerEvents = 'none';
+          card.style.opacity = '0.6';
+        });
+      }
+    } catch (error) {
+      console.error('Error checking voting time:', error);
+    }
+  }
+
+  // Setup periodic voting time check
+  function setupVotingTimeCheck() {
+    // Check every minute
+    setInterval(async () => {
+      if (!hasVoted) {
+        const response = await fetch('/api/check-voting-time');
+        const data = await response.json();
+        
+        if (data.success && !data.can_vote) {
+          showToast(data.message || 'Voting time has ended', 'error');
+          document.getElementById('submitVotesBtn').style.display = 'none';
+          
+          // Disable voting interactions
+          document.querySelectorAll('.card').forEach(card => {
+            card.style.pointerEvents = 'none';
+            card.style.opacity = '0.6';
+          });
+        }
+      }
+    }, 60000); // Check every minute
+  }
+
+  // Setup scroll to top button
+  function setupScrollToTop() {
+    const scrollBtn = document.getElementById('scrollToTop');
+    window.addEventListener('scroll', function() {
+      if (window.pageYOffset > 300) {
+        scrollBtn.classList.add('show');
+      } else {
+        scrollBtn.classList.remove('show');
+      }
+    });
+  }
+
+  function scrollToTop() {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  }
+
+  // Load voting statistics
+  async function loadStatistics() {
+    try {
+      const response = await fetch('/api/user/statistics');
+      if (!response.ok) {
+        throw new Error('Failed to load statistics');
+      }
+      
+      const data = await response.json();
+      if (data.success) {
+        displayStatistics(data.statistics);
+        document.getElementById('statisticsSection').style.display = 'block';
+      }
+    } catch (error) {
+      console.error('Error loading statistics:', error);
+      // Don't show error to user, just hide statistics section
+    }
+  }
+
+  // Display winners
+  function displayWinners(stats) {
+    const winnersSection = document.getElementById('winnersSection');
+    const winnersContent = document.getElementById('winnersContent');
+    
+    if (!stats.winners || Object.keys(stats.winners).length === 0) {
+      winnersSection.style.display = 'none';
+      return;
+    }
+    
+    winnersSection.style.display = 'block';
+    
+    const winners = stats.winners;
+    const positions = Object.keys(winners).sort();
+    
+    let html = '';
+    
+    positions.forEach(position => {
+      const winner = winners[position];
+      const voteCount = winner.vote_count || 0;
+      const initials = winner.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+      
+      const photoHtml = winner.photo_path 
+        ? `<img src="${winner.photo_path}" alt="${winner.name}" class="winner-photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />`
+        : '';
+      const avatarHtml = `<div class="winner-avatar" style="display: ${winner.photo_path ? 'none' : 'flex'};">${initials}</div>`;
+      
+      html += `
+        <div class="winner-card">
+          <div class="winner-photo-container">
+            ${photoHtml}
+            ${avatarHtml}
+          </div>
+          <div class="winner-name">${winner.name}</div>
+          <div class="winner-position">${position}</div>
+          ${winner.party ? `<div class="winner-party">${winner.party}</div>` : ''}
+          <div class="winner-votes">${voteCount.toLocaleString()}</div>
+          <div class="winner-votes-label">Votes</div>
+        </div>
+      `;
+    });
+    
+    winnersContent.innerHTML = html;
+  }
+
+  // Display statistics
+  function displayStatistics(stats) {
+    const container = document.getElementById('statisticsData');
+    const totalVotes = stats.total_votes || 0;
+    
+    // Update total votes badge
+    document.getElementById('totalVotesCount').textContent = totalVotes.toLocaleString();
+    
+    // Display winners
+    displayWinners(stats);
+    
+    // Store vote counts for candidate cards
+    voteCounts = {};
+    if (stats.by_position) {
+      Object.values(stats.by_position).forEach(candidates => {
+        candidates.forEach(candidate => {
+          voteCounts[candidate.id] = candidate.vote_count || 0;
+        });
+      });
+    }
+    
+    // Update candidate cards with vote counts
+    updateCandidateCardsWithVotes();
+    
+    if (!stats.leading_candidates || Object.keys(stats.leading_candidates).length === 0) {
+      container.innerHTML = '<div class="empty-statistics"><i class="fas fa-chart-line"></i><p>No voting data available yet.</p></div>';
+      return;
+    }
+
+    let html = '';
+    const positions = Object.keys(stats.leading_candidates).sort();
+    
+    positions.forEach(position => {
+      const candidates = stats.leading_candidates[position];
+      const positionTotal = stats.position_totals[position] || 0;
+      
+      if (candidates.length === 0) return;
+      
+      html += `
+        <div class="position-stats">
+          <h4>${position}</h4>
+      `;
+      
+      candidates.forEach((candidate, index) => {
+        const voteCount = candidate.vote_count || 0;
+        const percentage = positionTotal > 0 ? ((voteCount / positionTotal) * 100).toFixed(1) : 0;
+        const isLeading = index === 0 && voteCount > 0;
+        
+        const initials = candidate.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+        const photoHtml = candidate.photo_path 
+          ? `<img src="${candidate.photo_path}" alt="${candidate.name}" class="candidate-stat-photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />`
+          : '';
+        const avatarHtml = `<div class="candidate-stat-avatar" style="display: ${candidate.photo_path ? 'none' : 'flex'};">${initials}</div>`;
+        
+        html += `
+          <div class="candidate-stat ${isLeading ? 'leading' : ''}">
+            <div class="candidate-stat-rank">${index + 1}</div>
+            <div class="candidate-stat-photo-container">
+              ${photoHtml}
+              ${avatarHtml}
+            </div>
+            <div class="candidate-stat-info">
+              <div class="candidate-stat-name">${candidate.name}</div>
+              ${candidate.party ? `<div class="candidate-stat-party">${candidate.party}</div>` : ''}
+              <div class="progress-bar-container">
+                <div class="progress-bar ${isLeading ? 'leading' : ''}" style="width: ${percentage}%"></div>
+              </div>
+            </div>
+            <div class="candidate-stat-votes">
+              <div class="vote-count">${voteCount.toLocaleString()}</div>
+              <div class="vote-percentage">${percentage}%</div>
+            </div>
+          </div>
+        `;
+      });
+      
+      html += '</div>';
+    });
+    
+    container.innerHTML = html;
+  }
+
+  // Update candidate cards with vote counts
+  function updateCandidateCardsWithVotes() {
+    document.querySelectorAll('.card').forEach(card => {
+      const candidateId = parseInt(card.dataset.candidateId);
+      const voteCount = voteCounts[candidateId] || 0;
+      
+      // Remove existing vote count badge
+      const existingBadge = card.querySelector('.vote-count-badge');
+      if (existingBadge) {
+        existingBadge.remove();
+      }
+      
+      // Add vote count badge if votes exist
+      if (voteCount > 0) {
+        const badge = document.createElement('div');
+        badge.className = 'vote-count-badge';
+        badge.innerHTML = `<i class="fas fa-vote-yea"></i> ${voteCount.toLocaleString()}`;
+        card.appendChild(badge);
+      }
+    });
+  }
+
+  // Toggle statistics section
+  function toggleStatistics() {
+    const content = document.getElementById('statisticsContent');
+    const icon = document.getElementById('toggleStatsIcon');
+    
+    statisticsExpanded = !statisticsExpanded;
+    
+    if (statisticsExpanded) {
+      content.classList.remove('collapsed');
+      icon.classList.remove('fa-chevron-down');
+      icon.classList.add('fa-chevron-up');
+    } else {
+      content.classList.add('collapsed');
+      icon.classList.remove('fa-chevron-up');
+      icon.classList.add('fa-chevron-down');
+    }
+  }
+
+  // Setup auto-refresh for statistics
+  function setupStatisticsAutoRefresh() {
+    // Refresh every 10 seconds
+    statisticsInterval = setInterval(() => {
+      if (!hasVoted) { // Only refresh if user hasn't voted yet
+        loadStatistics();
+      }
+    }, 10000);
+  }
+
+  // Cleanup interval on page unload
+  window.addEventListener('beforeunload', function() {
+    if (statisticsInterval) {
+      clearInterval(statisticsInterval);
+    }
+  });
+
+  // Check if user has already voted
+  async function checkVoteStatus() {
+    try {
+      const response = await fetch('/api/user/vote-status');
+      const data = await response.json();
+      if (data.success) {
+        hasVoted = data.has_voted;
+        const banner = document.getElementById('voteStatusBanner');
+        const statusText = document.getElementById('voteStatusText');
+        if (hasVoted) {
+          banner.style.display = 'block';
+          banner.classList.add('voted');
+          statusText.innerHTML = '✓ You have already submitted your votes. Thank you for participating!';
+          document.getElementById('submitVotesBtn').style.display = 'none';
+        } else {
+          banner.style.display = 'none';
+        }
+      }
+    } catch (error) {
+      console.error('Error checking vote status:', error);
+    }
+  }
+
+  // Load candidates from database
+  async function loadCandidates() {
+    try {
+      const response = await fetch('/api/candidates');
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      
+      if (data.success && data.candidates) {
+        candidatesData = data.candidates;
+        
+        // Flatten candidates for search
+        allCandidates = [];
+        Object.keys(candidatesData).forEach(position => {
+          candidatesData[position].forEach(candidate => {
+            allCandidates.push({...candidate, position});
+          });
+        });
+        
+        renderCandidates(candidatesData);
+        setupFilters();
+        document.getElementById('searchContainer').style.display = 'block';
+        updateVoteProgress();
+      } else {
+        document.getElementById('candidatesContainer').innerHTML = 
+          '<div class="empty-state"><i class="fas fa-users"></i><p>No candidates available at this time.</p></div>';
+      }
+    } catch (error) {
+      console.error('Error loading candidates:', error);
+      showToast('Error loading candidates. Please refresh the page.', 'error');
+      document.getElementById('candidatesContainer').innerHTML = 
+        '<div class="empty-state"><p>Error loading candidates. Please refresh the page.</p></div>';
+    }
+  }
+
+  // Render candidates grouped by position
+  function renderCandidates(candidatesByPosition, searchTerm = '') {
+    const container = document.getElementById('candidatesContainer');
+    container.innerHTML = '';
+
+    if (!candidatesByPosition || Object.keys(candidatesByPosition).length === 0) {
+      container.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><p>No candidates available at this time.</p></div>';
+      return;
+    }
+
+    // Filter by search term if provided
+    let filteredData = candidatesByPosition;
+    if (searchTerm) {
+      const searchLower = searchTerm.toLowerCase();
+      filteredData = {};
+      Object.keys(candidatesByPosition).forEach(position => {
+        const filtered = candidatesByPosition[position].filter(candidate => 
+          candidate.name.toLowerCase().includes(searchLower) ||
+          (candidate.party && candidate.party.toLowerCase().includes(searchLower)) ||
+          (candidate.course && candidate.course.toLowerCase().includes(searchLower))
+        );
+        if (filtered.length > 0) {
+          filteredData[position] = filtered;
+        }
+      });
+    }
+
+    // Filter by position if filter is active
+    if (currentFilter !== 'all') {
+      const temp = {};
+      if (filteredData[currentFilter]) {
+        temp[currentFilter] = filteredData[currentFilter];
+      }
+      filteredData = temp;
+    }
+
+    if (Object.keys(filteredData).length === 0) {
+      container.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><p>No candidates found matching your search.</p></div>';
+      return;
+    }
+
+    // Sort positions for consistent display
+    const positions = Object.keys(filteredData).sort();
+    
+    positions.forEach(position => {
+      const candidates = filteredData[position];
+      
+      // Create position section
+      const section = document.createElement('div');
+      section.className = 'position-section';
+      section.innerHTML = `<h2>${position}</h2>`;
+      
+      // Create grid for candidates
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      
+      candidates.forEach(candidate => {
+        const card = createCandidateCard(candidate, position);
+        grid.appendChild(card);
+      });
+      
+      section.appendChild(grid);
+      
+      // Add abstain button (except for Senators)
+      if (position !== 'Senators' && !hasVoted) {
+        const abstainDiv = document.createElement('div');
+        abstainDiv.style.textAlign = 'center';
+        abstainDiv.style.marginTop = '15px';
+        abstainDiv.innerHTML = `
+          <span class="vote-btn abstain-btn" onclick="abstainVote('${position}')">
+            <span class="abstain-icon">⚪</span> Abstain
+          </span>
+        `;
+        section.appendChild(abstainDiv);
+      }
+      
+      container.appendChild(section);
+    });
+    
+    updateCardSelection();
+    updateCandidateCardsWithVotes();
+  }
+
+  // Create candidate card element
+  function createCandidateCard(candidate, position) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.candidateId = candidate.id;
+    card.dataset.position = position;
+    
+    // Get initials for avatar
+    const initials = candidate.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+    
+    // Image or initials - both centered
+    let avatarHtml = '';
+    if (candidate.photo_path) {
+      avatarHtml = `<img src="${candidate.photo_path}" alt="${candidate.name}" onerror="this.onerror=null; this.style.display='none'; const avatar = this.parentElement.querySelector('.candidate-avatar'); if(avatar) avatar.style.display='flex';" />`;
+    }
+    avatarHtml += `<div class="candidate-avatar" style="display: ${candidate.photo_path ? 'none' : 'flex'};">${initials}</div>`;
+    
+    card.innerHTML = `
+      ${avatarHtml}
+      <h3>${candidate.name}</h3>
+      ${candidate.party ? `<p class="party">${candidate.party}</p>` : ''}
+      ${candidate.course ? `<p class="course-info">${candidate.course}${candidate.year_level ? ' - ' + candidate.year_level : ''}</p>` : ''}
+    `;
+    
+    if (!hasVoted) {
+      card.onclick = () => openCandidateModal(candidate, position);
+    } else {
+      card.style.cursor = 'default';
+      card.style.opacity = '0.7';
+    }
+    
+    return card;
+  }
+
+  // Update card selection visual state
+  function updateCardSelection() {
+    document.querySelectorAll('.card').forEach(card => {
+      const candidateId = parseInt(card.dataset.candidateId);
+      const position = card.dataset.position;
+      
+      card.classList.remove('selected');
+      
+      if (position === 'Senators') {
+        if (votes[position] && votes[position].some(v => v.candidate_id === candidateId)) {
+          card.classList.add('selected');
+        }
+      } else {
+        if (votes[position] && votes[position].candidate_id === candidateId) {
+          card.classList.add('selected');
+        }
+      }
+    });
+  }
+
+  // Open candidate modal
+  function openCandidateModal(candidate, position) {
+    if (hasVoted) {
+      alert('You have already voted. Cannot change your vote.');
+      return;
+    }
+
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.id = `modal_${candidate.id}`;
+    modal.style.display = 'block';
+    modal.onclick = function(e) {
+      if (e.target === modal) {
+        closeModal(`modal_${candidate.id}`);
+      }
+    };
+    
+    const initials = candidate.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+    const imageHtml = candidate.photo_path 
+      ? `<img src="${candidate.photo_path}" alt="${candidate.name}" />`
+      : `<div style="width: 180px; height: 180px; border-radius: 50%; margin: 0 auto 20px; background: linear-gradient(135deg, #3949ab, #5c6bc0); display: flex; align-items: center; justify-content: center; color: white; font-size: 4rem; font-weight: bold;">${initials}</div>`;
+    
+    modal.innerHTML = `
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('modal_${candidate.id}')">&times;</span>
+        ${imageHtml}
+        <h2>${candidate.name}</h2>
+        ${candidate.party ? `<p class="party">${candidate.party}</p>` : ''}
+        ${candidate.course ? `<p><b>Course:</b> ${candidate.course}</p>` : ''}
+        ${candidate.year_level ? `<p><b>Year Level:</b> ${candidate.year_level}</p>` : ''}
+        ${candidate.achievements ? `<p><b>Achievements:</b> ${candidate.achievements}</p>` : ''}
+        <span class="vote-btn" onclick="castVote('${position}', ${candidate.id}, '${candidate.name}', '${candidate.party || ''}', '${candidate.election_type || ''}'); closeModal('modal_${candidate.id}')">
+          ✅ Vote for ${candidate.name}
+        </span>
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+  }
+
+  function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+      modal.style.display = 'none';
+      setTimeout(() => {
+        if (modal.parentElement) {
+          modal.remove();
+        }
+      }, 300);
+    }
+  }
+
+
+  // Cast vote
+  function castVote(position, candidateId, candidateName, party, electionType) {
+    if (hasVoted) {
+      showToast('You have already voted.', 'error');
+      return;
+    }
+
+    if (position === "Senators") {
+      // Handle multiple senator votes
+      if (!votes[position]) {
+        votes[position] = [];
+      }
+      
+      const index = votes[position].findIndex(v => v.candidate_id === candidateId);
+      if (index > -1) {
+        votes[position].splice(index, 1);
+        showToast(`Removed ${candidateName} from your ${position} votes.`, 'success');
+      } else {
+        if (votes[position].length < 9) {
+          votes[position].push({
+            candidate_id: candidateId,
+            name: candidateName,
+            party: party,
+            election_type: electionType
+          });
+          showToast(`Voted for ${candidateName}${party ? ' (' + party + ')' : ''} as ${position}`, 'success');
+        } else {
+          showToast("You can only vote for up to 9 Senators.", 'error');
+          return;
+        }
+      }
+    } else {
+      votes[position] = {
+        candidate_id: candidateId,
+        name: candidateName,
+        party: party,
+        election_type: electionType
+      };
+      showToast(`Voted for ${candidateName}${party ? ' (' + party + ')' : ''} as ${position}`, 'success');
+    }
+    
+    updateReviewVotes();
+    updateCardSelection();
+  }
+
+  // Abstain vote
+  function abstainVote(position) {
+    if (hasVoted) {
+      showToast('You have already voted.', 'error');
+      return;
+    }
+
+    if (position === "Senators") {
+      votes[position] = [];
+      showToast(`Abstained from voting for ${position}`, 'success');
+    } else {
+      votes[position] = { name: "Abstain", party: "N/A", candidate_id: null };
+      showToast(`Abstained from voting for ${position}`, 'success');
+    }
+    updateReviewVotes();
+    updateCardSelection();
+  }
+
+  // Update review votes display
+  function updateReviewVotes() {
+    const container = document.getElementById("reviewVotesList");
+    container.innerHTML = "";
+
+    if (!candidatesData || Object.keys(candidatesData).length === 0) {
+      container.innerHTML = '<p style="color: #666; text-align: center;">No votes selected yet</p>';
+      updateVoteProgress();
+      return;
+    }
+
+    const positions = Object.keys(candidatesData).sort();
+    let hasAnyVote = false;
+    let votedPositions = 0;
+    
+    positions.forEach(pos => {
+      const row = document.createElement("div");
+      row.style.display = "flex";
+      row.style.justifyContent = "space-between";
+      row.style.alignItems = "center";
+      row.style.background = "#f8f9fa";
+      row.style.padding = "12px 16px";
+      row.style.marginBottom = "10px";
+      row.style.borderRadius = "8px";
+
+      if (pos === "Senators") {
+        if (votes[pos] && votes[pos].length > 0) {
+          hasAnyVote = true;
+          votedPositions++;
+          const names = votes[pos].map(v => `${v.name}${v.party ? ' (' + v.party + ')' : ''}`).join(", ");
+          row.innerHTML = `<b>${pos}</b> <span style="color:#3949ab;">${names} (${votes[pos].length} selected)</span>`;
+        } else {
+          row.innerHTML = `<b>${pos}</b> <span style="color:#999;">No Vote</span>`;
+        }
+      } else {
+        if (votes[pos] && votes[pos].name) {
+          hasAnyVote = true;
+          if (votes[pos].name !== "Abstain") {
+            votedPositions++;
+          }
+          const choice = votes[pos].name === "Abstain" 
+            ? `<span style="color:#dc3545;">Abstain</span>` 
+            : `<span style="color:#3949ab;">${votes[pos].name}${votes[pos].party ? ' (' + votes[pos].party + ')' : ''}</span>`;
+          row.innerHTML = `<b>${pos}</b> ${choice}`;
+        } else {
+          row.innerHTML = `<b>${pos}</b> <span style="color:#999;">No Vote</span>`;
+        }
+      }
+      container.appendChild(row);
+    });
+
+    if (!hasAnyVote) {
+      container.innerHTML = '<p style="color: #666; text-align: center;">No votes selected yet</p>';
+    }
+    
+    updateVoteProgress(positions.length, votedPositions);
+  }
+
+  // Update vote progress indicator
+  function updateVoteProgress(totalPositions = 0, votedPositions = 0) {
+    const progressSection = document.getElementById('voteProgress');
+    const progressContent = document.getElementById('voteProgressContent');
+    
+    if (!candidatesData || Object.keys(candidatesData).length === 0) {
+      progressSection.style.display = 'none';
+      return;
+    }
+    
+    const positions = Object.keys(candidatesData).sort();
+    totalPositions = positions.length;
+    
+    // Count voted positions
+    votedPositions = 0;
+    positions.forEach(pos => {
+      if (pos === "Senators") {
+        if (votes[pos] && votes[pos].length > 0) {
+          votedPositions++;
+        }
+      } else {
+        if (votes[pos] && votes[pos].name && votes[pos].name !== "Abstain") {
+          votedPositions++;
+        }
+      }
+    });
+    
+    if (totalPositions > 0) {
+      progressSection.style.display = 'block';
+      const percentage = ((votedPositions / totalPositions) * 100).toFixed(0);
+      
+      progressContent.innerHTML = `
+        <div class="progress-item">
+          <div class="progress-item-label">
+            <span>Positions Voted: ${votedPositions} / ${totalPositions}</span>
+            <span><strong>${percentage}%</strong></span>
+          </div>
+          <div class="progress-item-bar">
+            <div class="progress-item-fill" style="width: ${percentage}%"></div>
+          </div>
+        </div>
+      `;
+    } else {
+      progressSection.style.display = 'none';
+    }
+  }
+
+  // Check voting time before submission
+  async function checkVotingTime() {
+    try {
+      const response = await fetch('/api/check-voting-time');
+      const data = await response.json();
+      
+      if (data.success && !data.can_vote) {
+        showToast(data.message || 'Voting time has ended', 'error');
+        return false;
+      }
+      return true;
+    } catch (error) {
+      console.error('Error checking voting time:', error);
+      return true; // Allow voting if check fails (fail open)
+    }
+  }
+
+  // Submit votes to database
+  async function submitVotes() {
+    if (hasVoted) {
+      showToast('You have already voted.', 'error');
+      return;
+    }
+
+    // Check voting time first
+    const canVote = await checkVotingTime();
+    if (!canVote) {
+      return;
+    }
+
+    // Check if at least one vote is cast
+    const hasAnyVote = Object.keys(votes).some(pos => {
+      if (pos === "Senators") {
+        return votes[pos] && votes[pos].length > 0;
+      }
+      return votes[pos] && votes[pos].candidate_id;
+    });
+
+    if (!hasAnyVote) {
+      showToast('Please cast at least one vote before submitting.', 'error');
+      return;
+    }
+
+    if (!confirm('Are you sure you want to submit your votes? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/vote', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ votes: votes })
+      });
+
+      // Check if response is OK
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Server error:', response.status, errorText);
+        alert('Server error: ' + response.status + '. Please try again.');
+        return;
+      }
+
+      // Try to parse JSON
+      let data;
+      try {
+        data = await response.json();
+      } catch (parseError) {
+        const text = await response.text();
+        console.error('JSON parse error:', parseError, 'Response:', text);
+        alert('Error parsing server response. Please try again.');
+        return;
+      }
+
+      if (data.success) {
+        hasVoted = true;
+        checkVoteStatus();
+        showToast('Votes submitted successfully!', 'success');
+        
+        // Stop auto-refreshing statistics
+        if (statisticsInterval) {
+          clearInterval(statisticsInterval);
+        }
+        
+        // Refresh statistics one more time to show updated counts
+        setTimeout(() => {
+          loadStatistics();
+        }, 1000);
+        
+        openModal('feedbackModal');
+      } else {
+        // Check if voting ended
+        if (data.voting_ended) {
+          showToast(data.message || 'Voting time has ended', 'error');
+          document.getElementById('submitVotesBtn').style.display = 'none';
+          
+          // Disable voting interactions
+          document.querySelectorAll('.card').forEach(card => {
+            card.style.pointerEvents = 'none';
+            card.style.opacity = '0.6';
+          });
+        } else {
+          showToast('Error: ' + (data.message || 'Unknown error'), 'error');
+        }
+      }
+    } catch (error) {
+      console.error('Error submitting votes:', error);
+      showToast('Error submitting votes: ' + error.message + '. Please try again.', 'error');
+    }
+  }
+
+  // Select rating
+  function selectRating(rating) {
+    selectedRating = rating;
+    document.querySelectorAll('#ratings span').forEach(span => {
+      span.classList.remove('selected');
+      if (span.textContent === rating) {
+        span.classList.add('selected');
+      }
+    });
+  }
+
+  // Submit feedback
+  function submitFeedback() {
+    const feedback = document.getElementById("feedbackComment").value;
+    if (!selectedRating) {
+      showToast("Please select a rating before submitting!", 'error');
+      return;
+    }
+    
+    console.log("User Feedback:", { rating: selectedRating, comment: feedback });
+    showToast(`✅ Feedback submitted! Thank you!`, 'success');
+    closeModal('feedbackModal');
+    
+    // Redirect to logout after a delay
+    setTimeout(() => {
+      window.location.href = "/logout";
+    }, 2000);
+  }
+
+  // Setup search functionality
+  function setupSearch() {
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.trim();
+        renderCandidates(candidatesData, searchTerm);
+      });
+    }
+  }
+
+  // Setup filter buttons
+  function setupFilters() {
+    const filterContainer = document.getElementById('filterButtons');
+    if (!candidatesData || Object.keys(candidatesData).length === 0) {
+      filterContainer.style.display = 'none';
+      return;
+    }
+
+    filterContainer.innerHTML = '';
+    const positions = Object.keys(candidatesData).sort();
+    
+    // Add "All" button
+    const allBtn = document.createElement('button');
+    allBtn.className = 'filter-btn active';
+    allBtn.textContent = 'All Positions';
+    allBtn.onclick = () => setFilter('all');
+    filterContainer.appendChild(allBtn);
+
+    // Add position buttons
+    positions.forEach(position => {
+      const btn = document.createElement('button');
+      btn.className = 'filter-btn';
+      btn.textContent = position;
+      btn.onclick = () => setFilter(position);
+      filterContainer.appendChild(btn);
+    });
+
+    filterContainer.style.display = 'flex';
+  }
+
+  // Set filter
+  function setFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.classList.remove('active');
+      if ((filter === 'all' && btn.textContent === 'All Positions') || 
+          (filter !== 'all' && btn.textContent === filter)) {
+        btn.classList.add('active');
+      }
+    });
+    const searchTerm = document.getElementById('searchInput').value.trim();
+    renderCandidates(candidatesData, searchTerm);
+  }
+
+  // Show toast notification
+  function showToast(message, type = 'success') {
+    // Remove existing toasts
+    document.querySelectorAll('.toast').forEach(toast => toast.remove());
+
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.animation = 'slideIn 0.3s ease reverse';
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+
+  // Toggle user menu dropdown
+  function toggleUserMenu() {
+    const dropdown = document.getElementById('userDropdown');
+    if (dropdown) {
+      dropdown.classList.toggle('show');
+    }
+  }
+
+  // Close user menu when clicking outside
+  document.addEventListener('click', function(event) {
+    const userMenu = document.querySelector('.user-menu');
+    const dropdown = document.getElementById('userDropdown');
+    if (userMenu && dropdown && !userMenu.contains(event.target)) {
+      dropdown.classList.remove('show');
+    }
+  });
+
+  // Open modal helper
+  function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+      modal.style.display = 'block';
+      // Add click outside to close
+      modal.onclick = function(e) {
+        if (e.target === modal) {
+          closeModal(modalId);
+        }
+      };
+      // Close user dropdown if open
+      const dropdown = document.getElementById('userDropdown');
+      if (dropdown) {
+        dropdown.classList.remove('show');
+      }
+    }
+  }
+</script>
+</body>
+</html>

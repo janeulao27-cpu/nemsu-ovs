@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Authentication - School System</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #1a237e 0%, #3949ab 50%, #5c6bc0 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  color: #fff;
+  padding: 20px;
+}
+
+.auth-container {
+  background: #fff;
+  color: #333;
+  padding: 40px;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  position: relative;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.auth-header h2 {
+  color: #3949ab;
+  margin-bottom: 10px;
+  font-size: 28px;
+}
+
+.auth-header p {
+  color: #666;
+  font-size: 14px;
+}
+
+.toggle-container {
+  display: flex;
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 25px;
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  color: #666;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.3s;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.toggle-btn.active {
+  background: #3949ab;
+  color: #fff;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 15px;
+  transition: all 0.3s;
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: #3949ab;
+  box-shadow: 0 0 0 3px rgba(57, 73, 171, 0.1);
+}
+
+.form-group input.error {
+  border-color: #f44336;
+}
+
+.error-message {
+  color: #f44336;
+  font-size: 12px;
+  margin-top: 5px;
+  display: none;
+}
+
+.error-message.show {
+  display: block;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  background: #3949ab;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 10px;
+}
+
+.submit-btn:hover {
+  background: #5c6bc0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(57, 73, 171, 0.3);
+}
+
+.submit-btn:active {
+  transform: translateY(0);
+}
+
+.submit-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.password-strength {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.password-strength.weak {
+  color: #f44336;
+}
+
+.password-strength.medium {
+  color: #ff9800;
+}
+
+.password-strength.strong {
+  color: #4caf50;
+}
+
+.hidden {
+  display: none;
+}
+
+.loading {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  border-top-color: transparent;
+  animation: spin 0.6s linear infinite;
+  margin-left: 8px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.success-message {
+  background: #4caf50;
+  color: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  text-align: center;
+  display: none;
+}
+
+.success-message.show {
+  display: block;
+}
+
+@media (max-width: 480px) {
+  .auth-container {
+    padding: 30px 20px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="auth-container">
+  <div class="auth-header">
+    <h2 id="formTitle">Login</h2>
+    <p id="formSubtitle">Welcome back! Please login to your account.</p>
+  </div>
+
+  <div class="toggle-container">
+    <button type="button" class="toggle-btn active" id="loginToggle" onclick="switchMode('login')">Login</button>
+    <button type="button" class="toggle-btn" id="signupToggle" onclick="switchMode('signup')">Sign Up</button>
+  </div>
+
+  <div id="successMessage" class="success-message"></div>
+
+  <!-- Login Form -->
+  <form id="loginForm">
+    <div class="form-group">
+      <label for="login_student_id_number">Student ID Number</label>
+      <input type="text" id="login_student_id_number" name="student_id_number" placeholder="Enter your student ID number" required>
+      <div class="error-message" id="login_student_id_number_error"></div>
+    </div>
+    <div class="form-group">
+      <label for="login_password">Password</label>
+      <input type="password" id="login_password" name="password" placeholder="Enter your password" required>
+      <div class="error-message" id="login_password_error"></div>
+    </div>
+    <button type="submit" class="submit-btn" id="loginSubmit">
+      <span id="loginBtnText">Login</span>
+      <span id="loginLoading" class="loading hidden"></span>
+    </button>
+  </form>
+
+  <!-- Signup Form -->
+  <form id="signupForm" class="hidden">
+    <div class="form-group">
+      <label for="signup_student_id_number">Student ID Number</label>
+      <input type="text" id="signup_student_id_number" name="student_id_number" placeholder="Enter your official student ID number" required>
+      <div class="error-message" id="signup_student_id_number_error"></div>
+      <small style="color: #666; font-size: 12px; margin-top: 5px; display: block;">Must be numeric, at least 6 digits</small>
+    </div>
+    <div class="form-group">
+      <label for="signup_email">Email</label>
+      <input type="email" id="signup_email" name="email" placeholder="Enter your email" required>
+      <div class="error-message" id="signup_email_error"></div>
+    </div>
+    <div class="form-group">
+      <label for="signup_password">Password</label>
+      <input type="password" id="signup_password" name="password" placeholder="Create a password" required>
+      <div class="error-message" id="signup_password_error"></div>
+      <div class="password-strength" id="passwordStrength"></div>
+    </div>
+    <div class="form-group">
+      <label for="signup_confirm_password">Confirm Password</label>
+      <input type="password" id="signup_confirm_password" name="confirm_password" placeholder="Confirm your password" required>
+      <div class="error-message" id="signup_confirm_password_error"></div>
+    </div>
+    <button type="submit" class="submit-btn" id="signupSubmit">
+      <span id="signupBtnText">Sign Up</span>
+      <span id="signupLoading" class="loading hidden"></span>
+    </button>
+  </form>
+</div>
+
+<script>
+let currentMode = 'login';
+
+function switchMode(mode) {
+  currentMode = mode;
+  const loginForm = document.getElementById('loginForm');
+  const signupForm = document.getElementById('signupForm');
+  const loginToggle = document.getElementById('loginToggle');
+  const signupToggle = document.getElementById('signupToggle');
+  const formTitle = document.getElementById('formTitle');
+  const formSubtitle = document.getElementById('formSubtitle');
+  const successMessage = document.getElementById('successMessage');
+  
+  successMessage.classList.remove('show');
+  clearErrors();
+  
+  if (mode === 'login') {
+    loginForm.classList.remove('hidden');
+    signupForm.classList.add('hidden');
+    loginToggle.classList.add('active');
+    signupToggle.classList.remove('active');
+    formTitle.textContent = 'Login';
+    formSubtitle.textContent = 'Welcome back! Please login to your account.';
+  } else {
+    loginForm.classList.add('hidden');
+    signupForm.classList.remove('hidden');
+    loginToggle.classList.remove('active');
+    signupToggle.classList.add('active');
+    formTitle.textContent = 'Sign Up';
+    formSubtitle.textContent = 'Create a new account to get started.';
+  }
+}
+
+function clearErrors() {
+  document.querySelectorAll('.error-message').forEach(el => {
+    el.classList.remove('show');
+    el.textContent = '';
+  });
+  document.querySelectorAll('input').forEach(el => {
+    el.classList.remove('error');
+  });
+}
+
+function showError(inputId, message) {
+  const input = document.getElementById(inputId);
+  const errorEl = document.getElementById(inputId + '_error');
+  if (input) input.classList.add('error');
+  if (errorEl) {
+    errorEl.textContent = message;
+    errorEl.classList.add('show');
+  }
+}
+
+function validateEmail(email) {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return re.test(email);
+}
+
+function checkPasswordStrength(password) {
+  const strengthEl = document.getElementById('passwordStrength');
+  if (!strengthEl) return;
+  
+  if (password.length === 0) {
+    strengthEl.textContent = '';
+    return;
+  }
+  
+  let strength = 0;
+  if (password.length >= 6) strength++;
+  if (password.length >= 8) strength++;
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+  if (/\d/.test(password)) strength++;
+  if (/[^a-zA-Z\d]/.test(password)) strength++;
+  
+  strengthEl.classList.remove('weak', 'medium', 'strong');
+  if (strength <= 2) {
+    strengthEl.textContent = 'Weak password';
+    strengthEl.classList.add('weak');
+  } else if (strength <= 3) {
+    strengthEl.textContent = 'Medium password';
+    strengthEl.classList.add('medium');
+  } else {
+    strengthEl.textContent = 'Strong password';
+    strengthEl.classList.add('strong');
+  }
+}
+
+// Login form handler
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  clearErrors();
+  
+  const studentIdNumber = document.getElementById('login_student_id_number').value.trim();
+  const password = document.getElementById('login_password').value;
+  const submitBtn = document.getElementById('loginSubmit');
+  const btnText = document.getElementById('loginBtnText');
+  const loading = document.getElementById('loginLoading');
+  
+  if (!studentIdNumber || !password) {
+    if (!studentIdNumber) showError('login_student_id_number', 'Student ID Number is required');
+    if (!password) showError('login_password', 'Password is required');
+    return;
+  }
+  
+  submitBtn.disabled = true;
+  btnText.textContent = 'Logging in...';
+  loading.classList.remove('hidden');
+  
+  try {
+    const formData = new FormData(this);
+    const resp = await fetch('/login', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await resp.json();
+    
+    if (data.success) {
+      window.location.href = data.redirect;
+    } else {
+      showError('login_student_id_number', data.message);
+      submitBtn.disabled = false;
+      btnText.textContent = 'Login';
+      loading.classList.add('hidden');
+    }
+  } catch (err) {
+    showError('login_student_id_number', 'Server error. Please try again.');
+    submitBtn.disabled = false;
+    btnText.textContent = 'Login';
+    loading.classList.add('hidden');
+  }
+});
+
+// Signup form handler
+document.getElementById('signupForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  clearErrors();
+  
+  const username = document.getElementById('signup_username').value.trim();
+  const studentIdNumber = document.getElementById('signup_student_id_number').value.trim();
+  const email = document.getElementById('signup_email').value.trim();
+  const password = document.getElementById('signup_password').value;
+  const confirmPassword = document.getElementById('signup_confirm_password').value;
+  const submitBtn = document.getElementById('signupSubmit');
+  const btnText = document.getElementById('signupBtnText');
+  const loading = document.getElementById('signupLoading');
+  const successMessage = document.getElementById('successMessage');
+  
+  // Validation
+  let hasError = false;
+  
+  if (!username) {
+    showError('signup_username', 'Username is required');
+    hasError = true;
+  }
+  
+  if (!studentIdNumber) {
+    showError('signup_student_id_number', 'Student ID Number is required');
+    hasError = true;
+  } else if (!studentIdNumber.match(/^\d+$/) || studentIdNumber.length < 6) {
+    showError('signup_student_id_number', 'Student ID Number must be numeric and at least 6 digits');
+    hasError = true;
+  }
+  
+  if (!email) {
+    showError('signup_email', 'Email is required');
+    hasError = true;
+  } else if (!validateEmail(email)) {
+    showError('signup_email', 'Please enter a valid email address');
+    hasError = true;
+  }
+  
+  if (!password) {
+    showError('signup_password', 'Password is required');
+    hasError = true;
+  } else if (password.length < 6) {
+    showError('signup_password', 'Password must be at least 6 characters long');
+    hasError = true;
+  }
+  
+  if (!confirmPassword) {
+    showError('signup_confirm_password', 'Please confirm your password');
+    hasError = true;
+  } else if (password !== confirmPassword) {
+    showError('signup_confirm_password', 'Passwords do not match');
+    hasError = true;
+  }
+  
+  if (hasError) return;
+  
+  submitBtn.disabled = true;
+  btnText.textContent = 'Creating account...';
+  loading.classList.remove('hidden');
+  
+  try {
+    const formData = new FormData(this);
+    const resp = await fetch('/signup', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await resp.json();
+    
+    if (data.success) {
+      successMessage.textContent = data.message;
+      successMessage.classList.add('show');
+      submitBtn.disabled = false;
+      btnText.textContent = 'Sign Up';
+      loading.classList.add('hidden');
+      
+      // Clear form and switch to login after 2 seconds
+      this.reset();
+      setTimeout(() => {
+        switchMode('login');
+        document.getElementById('login_student_id_number').value = studentIdNumber;
+      }, 2000);
+    } else {
+      if (data.message.includes('Username')) {
+        showError('signup_username', data.message);
+      } else if (data.message.includes('Email')) {
+        showError('signup_email', data.message);
+      } else {
+        showError('signup_username', data.message);
+      }
+      submitBtn.disabled = false;
+      btnText.textContent = 'Sign Up';
+      loading.classList.add('hidden');
+    }
+  } catch (err) {
+    showError('signup_username', 'Server error. Please try again.');
+    submitBtn.disabled = false;
+    btnText.textContent = 'Sign Up';
+    loading.classList.add('hidden');
+  }
+});
+
+// Password strength checker
+document.getElementById('signup_password').addEventListener('input', function(e) {
+  checkPasswordStrength(e.target.value);
+});
+
+// Clear errors on input
+document.querySelectorAll('input').forEach(input => {
+  input.addEventListener('input', function() {
+    const errorEl = document.getElementById(this.id + '_error');
+    if (errorEl) {
+      errorEl.classList.remove('show');
+      this.classList.remove('error');
+    }
+  });
+});
+</script>
+
+</body>
+</html>
+

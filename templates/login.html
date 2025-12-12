@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Login</title>
+<style>
+body {
+  margin:0; font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#1a237e,#3949ab);
+  display:flex; justify-content:center; align-items:center; height:100vh; color:#fff;
+}
+.login-container {
+  background:#fff;color:#333;padding:30px;border-radius:12px;width:360px;text-align:center;
+  box-shadow:0 8px 25px rgba(0,0,0,0.3); position:relative;
+}
+h2{margin-bottom:20px;}
+button,input{width:90%;padding:12px;margin:8px 0;border-radius:25px;border:1px solid #ccc;outline:none;}
+button{border:none;background:#3949ab;color:#fff;font-size:16px;cursor:pointer;transition:0.3s;}
+button:hover{background:#5c6bc0;transform:translateY(-2px);}
+input:focus{border-color:#3949ab;box-shadow:0 0 5px rgba(57,73,171,0.5);}
+.hidden{display:none;}
+a{display:block;margin-top:15px;text-decoration:none;color:#3949ab;}
+a:hover{text-decoration:underline;}
+.close-btn{position:absolute;top:10px;right:15px;font-size:20px;font-weight:bold;color:#3949ab;cursor:pointer;}
+.close-btn:hover{color:#5c6bc0;}
+</style>
+</head>
+<body>
+
+<div class="login-container">
+  <span class="close-btn hidden" id="closeBtn" onclick="goBack()">×</span>
+  <h2 id="loginTypeLabel">Login</h2>
+
+  <!-- Login type selection -->
+  <div id="loginTypeSelection">
+    <button type="button" onclick="selectType('student')">Student</button>
+    <button type="button" onclick="selectType('admin')">Admin</button>
+  </div>
+
+  <!-- Login Form -->
+  <form id="loginForm" class="hidden" method="POST">
+    <input type="text" name="student_id" placeholder="Student ID" required>
+    <input type="password" name="password" placeholder="Password" required>
+    <input type="password" name="admin_secret" id="admin_secret" class="hidden" placeholder="Admin Secret">
+    <input type="hidden" name="is_admin" id="is_admin" value="0">
+    <button type="submit">Login</button>
+  </form>
+
+  <a href="/signup">Don't have an account? Sign Up</a>
+</div>
+
+<script>
+const form = document.getElementById("loginForm");
+const selectionDiv = document.getElementById("loginTypeSelection");
+const closeBtn = document.getElementById("closeBtn");
+const adminInput = document.getElementById("admin_secret");
+const label = document.getElementById("loginTypeLabel");
+
+function selectType(type){
+  if(type==='admin'){
+    label.innerText='Admin Login';
+    adminInput.classList.remove("hidden");
+    document.getElementById("is_admin").value = '1';
+  } else {
+    label.innerText='Student Login';
+    adminInput.classList.add("hidden");
+    document.getElementById("is_admin").value = '0';
+  }
+  selectionDiv.classList.add("hidden");
+  form.classList.remove("hidden");
+  closeBtn.classList.remove("hidden");
+}
+
+function goBack(){
+  form.classList.add("hidden");
+  selectionDiv.classList.remove("hidden");
+  closeBtn.classList.add("hidden");
+  label.innerText = "Login";
+  adminInput.classList.add("hidden");
+  document.getElementById("is_admin").value = '0';
+}
+
+form.addEventListener("submit", async function(e){
+  e.preventDefault();
+  const formData = new FormData(this);
+
+  try {
+    const resp = await fetch("/login", {
+      method: "POST",
+      body: formData
+    });
+    const data = await resp.json();
+    alert(data.message);
+    if(data.success){
+      window.location.href = data.redirect;
+    }
+  } catch(err){
+    alert("Server error. Please try again.");
+  }
+});
+</script>
+
+</body>
+</html>

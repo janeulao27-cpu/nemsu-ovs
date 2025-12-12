@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - Election Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <style>
+        /* Fallback icons if Font Awesome fails to load */
+        .fas, .far, .fab, .fal, .fad {
+            font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands", Arial, sans-serif;
+        }
+    </style>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #3949ab;
+            --primary-dark: #1a237e;
+            --primary-light: #5c6bc0;
+            --secondary-color: #26a69a;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+            --info-color: #2196f3;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+            --border-color: #e0e0e0;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .admin-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .admin-header .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .admin-info i {
+            font-size: 1.25rem;
+        }
+
+        /* Main Container */
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+        }
+
+        /* Sidebar Navigation */
+        .admin-sidebar {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            padding: 0 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-color);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .admin-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Dashboard Section */
+        .dashboard-section {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            padding: 2rem;
+            transition: var(--transition);
+        }
+
+        .dashboard-section:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header h2 i {
+            color: var(--primary-color);
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group label i {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(57, 73, 171, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1.5rem;
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-color);
+        }
+
+        .file-upload-label:hover {
+            border-color: var(--primary-color);
+            background: rgba(57, 73, 171, 0.05);
+        }
+
+        .file-upload-label i {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #00897b;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #f57c00;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(57, 73, 171, 0.05);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-body {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .card-footer {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Candidate/User Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .candidate-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .candidate-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 600;
+            margin: 0 auto 1rem;
+        }
+
+        .candidate-info {
+            text-align: center;
+        }
+
+        .candidate-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .candidate-detail {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .candidate-detail i {
+            font-size: 0.75rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        .badge-primary {
+            background: rgba(57, 73, 171, 0.1);
+            color: var(--primary-color);
+        }
+
+        .badge-success {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--success-color);
+        }
+
+        /* Search Bar */
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 3rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(57, 73, 171, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, var(--success-color), #66bb6a);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, var(--warning-color), #ffb74d);
+        }
+
+        .stat-card.info {
+            background: linear-gradient(135deg, var(--info-color), #64b5f6);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .admin-container {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-sidebar {
+                position: relative;
+                top: 0;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .admin-container {
+                padding: 1rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading State */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="admin-header">
+        <h1>
+            <i class="fas fa-shield-alt"></i>
+            Admin Dashboard
+        </h1>
+        <div class="header-actions">
+            <div class="admin-info">
+                <i class="fas fa-user-circle"></i>
+                <span>{{ admin_id }}</span>
+            </div>
+            <a href="/logout" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.3);">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar">
+            <nav>
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="#candidates" class="nav-item active" onclick="showSection('candidates'); return false;">
+                        <i class="fas fa-users"></i>
+                        <span>Candidates</span>
+                    </a>
+                    <a href="#users" class="nav-item" onclick="showSection('users'); return false;">
+                        <i class="fas fa-user-friends"></i>
+                        <span>Users</span>
+                    </a>
+                    <a href="#voting" class="nav-item" onclick="showSection('voting'); return false;">
+                        <i class="fas fa-vote-yea"></i>
+                        <span>Voting Control</span>
+                    </a>
+                    <a href="#results" class="nav-item" onclick="showSection('results'); return false;">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Results & Analytics</span>
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Settings</div>
+                    <a href="#security" class="nav-item" onclick="showSection('security'); return false;">
+                        <i class="fas fa-lock"></i>
+                        <span>Security</span>
+                    </a>
+                    <a href="#tools" class="nav-item" onclick="showSection('tools'); return false;">
+                        <i class="fas fa-tools"></i>
+                        <span>Tools</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-content">
+            <!-- Stats Overview -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-value" id="statCandidates">0</div>
+                    <div class="stat-label">
+                        <i class="fas fa-users"></i>
+                        Total Candidates
+                    </div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-value" id="statUsers">0</div>
+                    <div class="stat-label">
+                        <i class="fas fa-user-check"></i>
+                        Registered Users
+                    </div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-value" id="statVotes">0</div>
+                    <div class="stat-label">
+                        <i class="fas fa-vote-yea"></i>
+                        Total Votes
+                    </div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-value" id="statElections">0</div>
+                    <div class="stat-label">
+                        <i class="fas fa-calendar-alt"></i>
+                        Active Elections
+                    </div>
+                </div>
+            </div>
+
+            <!-- Candidates Section -->
+            <section id="candidates-section" class="dashboard-section">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-users"></i>
+                        Manage Candidates
+                    </h2>
+                </div>
+
+                <form id="candidateForm" enctype="multipart/form-data">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-user"></i>
+                                Candidate Name
+                            </label>
+                            <input type="text" name="name" id="candidateName" placeholder="Enter full name" required />
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-briefcase"></i>
+                                Position
+                            </label>
+                            <input type="text" name="position" id="candidatePosition" placeholder="e.g., President, Vice President" />
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-graduation-cap"></i>
+                                Course
+                            </label>
+                            <select name="course" id="candidateCourse" required>
+                                <option value="">Select Course</option>
+                                <option value="BSIT">BSIT</option>
+                                <option value="BSED">BSED</option>
+                                <option value="BSBA">BSBA</option>
+                                <option value="BSCS">BSCS</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-calendar"></i>
+                                Year Level
+                            </label>
+                            <select name="year_level" id="candidateYear" required>
+                                <option value="">Select Year</option>
+                                <option value="1st Year">1st Year</option>
+                                <option value="2nd Year">2nd Year</option>
+                                <option value="3rd Year">3rd Year</option>
+                                <option value="4th Year">4th Year</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-trophy"></i>
+                                Election Type
+                            </label>
+                            <select name="election_type" id="candidateElectionType" required>
+                                <option value="">Select Type</option>
+                                <option value="usg">USG</option>
+                                <option value="departmental">Departmental</option>
+                                <option value="organization">Organization</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-flag"></i>
+                                Party
+                            </label>
+                            <input type="text" name="party" id="candidateParty" placeholder="Party name (optional)" />
+                        </div>
+                        <div class="form-group full-width">
+                            <label>
+                                <i class="fas fa-star"></i>
+                                Achievements
+                            </label>
+                            <textarea name="achievements" rows="3" placeholder="List achievements, awards, and qualifications..." required></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>
+                                <i class="fas fa-image"></i>
+                                Profile Picture
+                            </label>
+                            <div class="file-upload-wrapper">
+                                <label class="file-upload-label" for="photo-upload">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Click to upload or drag and drop</span>
+                                </label>
+                                <input type="file" name="photo" id="photo-upload" accept="image/*" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Save Candidate
+                        </button>
+                        <button type="reset" class="btn btn-outline">
+                            <i class="fas fa-redo"></i>
+                            Reset Form
+                        </button>
+                    </div>
+                </form>
+
+                <div class="divider"></div>
+
+                <div class="section-header">
+                    <h3 style="font-size: 1.25rem; margin: 0;">
+                        <i class="fas fa-list"></i>
+                        Current Candidates
+                    </h3>
+                </div>
+
+                <div class="cards-grid" id="candidatesGrid">
+                    <div class="empty-state" id="candidatesEmpty" style="display: none;">
+                        <i class="fas fa-users"></i>
+                        <p>No candidates found. Add your first candidate above.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Users Section -->
+            <section id="users-section" class="dashboard-section" style="display: none;">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-user-friends"></i>
+                        Manage Users
+                    </h2>
+                    <div class="search-container" style="max-width: 300px; margin: 0;">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Search users..." />
+                    </div>
+                </div>
+
+                <div class="cards-grid" id="usersGrid">
+                    <div class="empty-state" id="usersEmpty" style="display: none;">
+                        <i class="fas fa-user-friends"></i>
+                        <p>No users found.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Voting Control Section -->
+            <section id="voting-section" class="dashboard-section" style="display: none;">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-vote-yea"></i>
+                        Voting Control
+                    </h2>
+                </div>
+
+                <form id="electionForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-calendar-check"></i>
+                                Election Start Date
+                            </label>
+                            <input type="date" name="start_date" required />
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-calendar-times"></i>
+                                Election End Date
+                            </label>
+                            <input type="date" name="end_date" required />
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-bullhorn"></i>
+                                Announcement Date
+                            </label>
+                            <input type="date" name="announcement_date" required />
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-trophy"></i>
+                                Election Type
+                            </label>
+                            <select name="election_type" required>
+                                <option value="">Select Type</option>
+                                <option value="usg">USG</option>
+                                <option value="departmental">Departmental</option>
+                                <option value="local organization">Local Organization</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Save Election Schedule
+                        </button>
+                    </div>
+                </form>
+
+                <div class="divider"></div>
+
+                <div class="section-header">
+                    <h3 style="font-size: 1.25rem; margin: 0;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Danger Zone
+                    </h3>
+                </div>
+
+                <div class="card" style="border: 2px solid var(--danger-color);">
+                    <div class="card-body">
+                        <strong style="color: var(--danger-color);">Warning:</strong> Resetting votes will permanently delete all voting data. This action cannot be undone.
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-danger" onclick="resetAllVotes()" id="resetVotesBtn">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Reset All Votes
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="results-section" class="dashboard-section" style="display: none;">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-chart-bar"></i>
+                        Results & Analytics
+                    </h2>
+                    <button class="btn btn-success">
+                        <i class="fas fa-download"></i>
+                        Export CSV
+                    </button>
+                </div>
+
+                <div class="cards-grid" id="resultsGrid">
+                    <div class="empty-state" id="resultsEmpty" style="display: none;">
+                        <i class="fas fa-chart-bar"></i>
+                        <p>No results available yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Security Section -->
+            <section id="security-section" class="dashboard-section" style="display: none;">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-lock"></i>
+                        Security & Access Control
+                    </h2>
+                </div>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Session Management</div>
+                        </div>
+                        <div class="card-body">
+                            Manage active user sessions and log out inactive users to improve security.
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-warning">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Log Out Inactive Sessions
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Password Management</div>
+                        </div>
+                        <div class="card-body">
+                            Change your admin password to maintain account security.
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-primary">
+                                <i class="fas fa-key"></i>
+                                Change Admin Password
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tools Section -->
+            <section id="tools-section" class="dashboard-section" style="display: none;">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-tools"></i>
+                        Tools & Utilities
+                    </h2>
+                </div>
+
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" placeholder="Search candidates, users, or elections..." />
+                </div>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Quick Actions</div>
+                        </div>
+                        <div class="card-body">
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <button class="btn btn-outline" style="justify-content: flex-start;">
+                                    <i class="fas fa-database"></i>
+                                    Backup Database
+                                </button>
+                                <button class="btn btn-outline" style="justify-content: flex-start;">
+                                    <i class="fas fa-file-export"></i>
+                                    Export All Data
+                                </button>
+                                <button class="btn btn-outline" style="justify-content: flex-start;">
+                                    <i class="fas fa-broom"></i>
+                                    Clear Cache
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let editingCandidateId = null;
+
+        // Load all data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            loadCandidates();
+            loadUsers();
+            loadElections();
+            loadResults();
+        });
+
+        // API Functions
+        async function apiCall(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    }
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return { success: false, message: 'Network error occurred' };
+            }
+        }
+
+        // Load Dashboard Stats
+        async function loadStats() {
+            const data = await apiCall('/api/admin/stats');
+            if (data.success) {
+                document.getElementById('statCandidates').textContent = data.stats.total_candidates;
+                document.getElementById('statUsers').textContent = data.stats.total_users;
+                document.getElementById('statVotes').textContent = data.stats.total_votes;
+                document.getElementById('statElections').textContent = data.stats.active_elections;
+            }
+        }
+
+        // Load Candidates
+        async function loadCandidates() {
+            const data = await apiCall('/api/admin/candidates');
+            if (data.success) {
+                const grid = document.getElementById('candidatesGrid');
+                const empty = document.getElementById('candidatesEmpty');
+                
+                if (data.candidates.length === 0) {
+                    grid.innerHTML = '';
+                    empty.style.display = 'block';
+                    grid.appendChild(empty);
+                } else {
+                    empty.style.display = 'none';
+                    grid.innerHTML = data.candidates.map(candidate => {
+                        const initials = candidate.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        const photo = candidate.photo_path ? `<img src="${candidate.photo_path}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />` : initials;
+                        return `
+                            <div class="card candidate-card">
+                                <div class="candidate-avatar">${photo}</div>
+                                <div class="candidate-info">
+                                    <div class="candidate-name">${candidate.name}</div>
+                                    ${candidate.position ? `<div class="candidate-detail"><i class="fas fa-briefcase"></i> ${candidate.position}</div>` : ''}
+                                    ${candidate.course ? `<div class="candidate-detail"><i class="fas fa-graduation-cap"></i> ${candidate.course}${candidate.year_level ? ' - ' + candidate.year_level : ''}</div>` : ''}
+                                    ${candidate.election_type ? `<div class="candidate-detail"><i class="fas fa-trophy"></i> ${candidate.election_type}</div>` : ''}
+                                    ${candidate.party ? `<div class="candidate-detail"><i class="fas fa-flag"></i> ${candidate.party}</div>` : ''}
+                                    ${candidate.achievements ? `<div class="candidate-detail"><i class="fas fa-star"></i> ${candidate.achievements.substring(0, 50)}${candidate.achievements.length > 50 ? '...' : ''}</div>` : ''}
+                                    <span class="badge badge-primary">Active</span>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="btn btn-sm btn-primary" onclick="editCandidate(${candidate.id})">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteCandidate(${candidate.id})">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        // Load Users
+        async function loadUsers() {
+            const data = await apiCall('/api/admin/users');
+            if (data.success) {
+                const grid = document.getElementById('usersGrid');
+                const empty = document.getElementById('usersEmpty');
+                
+                if (data.users.length === 0) {
+                    grid.innerHTML = '';
+                    empty.style.display = 'block';
+                    grid.appendChild(empty);
+                } else {
+                    empty.style.display = 'none';
+                    grid.innerHTML = data.users.map(user => {
+                        const isAdmin = user.is_admin == 1;
+                        const canDelete = !isAdmin; // Can delete non-admin users
+                        return `
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">${user.student_id}</div>
+                                    ${isAdmin ? '<span class="badge badge-primary">Admin</span>' : '<span class="badge badge-success">User</span>'}
+                                </div>
+                                <div class="card-body">
+                                    <div class="candidate-detail" style="justify-content: flex-start; margin-bottom: 0.5rem;">
+                                        <i class="fas fa-id-card"></i>
+                                        <strong>Username:</strong> ${user.student_id}
+                                    </div>
+                                    ${user.student_id_number ? `<div class="candidate-detail" style="justify-content: flex-start; margin-bottom: 0.5rem;">
+                                        <i class="fas fa-hashtag"></i>
+                                        <strong>Student ID Number:</strong> ${user.student_id_number}
+                                    </div>` : ''}
+                                    ${user.email ? `<div class="candidate-detail" style="justify-content: flex-start; margin-bottom: 0.5rem;">
+                                        <i class="fas fa-envelope"></i>
+                                        <strong>Email:</strong> ${user.email}
+                                    </div>` : ''}
+                                    <div class="candidate-detail" style="justify-content: flex-start;">
+                                        <i class="fas fa-vote-yea"></i>
+                                        <strong>Votes Cast:</strong> ${user.vote_count || 0}
+                                    </div>
+                                </div>
+                                <div class="card-footer" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <button class="btn btn-sm btn-warning" onclick="toggleUserAdmin(${user.id})">
+                                        <i class="fas fa-user-shield"></i>
+                                        ${isAdmin ? 'Remove Admin' : 'Make Admin'}
+                                    </button>
+                                    ${canDelete ? `<button class="btn btn-sm btn-danger" onclick="deleteUser(${user.id}, '${user.student_id}')">
+                                        <i class="fas fa-trash"></i>
+                                        Delete User
+                                    </button>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        // Load Elections
+        async function loadElections() {
+            const data = await apiCall('/api/admin/elections');
+            if (data.success && data.elections.length > 0) {
+                const election = data.elections[0];
+                document.querySelector('#electionForm input[name="election_type"]').value = election.election_type || '';
+                document.querySelector('#electionForm input[name="start_date"]').value = election.start_date || '';
+                document.querySelector('#electionForm input[name="end_date"]').value = election.end_date || '';
+                document.querySelector('#electionForm input[name="announcement_date"]').value = election.announcement_date || '';
+            }
+        }
+
+        // Load Results
+        async function loadResults() {
+            const data = await apiCall('/api/admin/results');
+            if (data.success) {
+                const grid = document.getElementById('resultsGrid');
+                const empty = document.getElementById('resultsEmpty');
+                
+                if (data.results.length === 0) {
+                    grid.innerHTML = '';
+                    empty.style.display = 'block';
+                    grid.appendChild(empty);
+                } else {
+                    empty.style.display = 'none';
+                    
+                    // Group by position
+                    const grouped = {};
+                    data.results.forEach(result => {
+                        const pos = result.position || 'General';
+                        if (!grouped[pos]) grouped[pos] = [];
+                        grouped[pos].push(result);
+                    });
+                    
+                    // Calculate totals for percentage
+                    const totals = {};
+                    Object.keys(grouped).forEach(pos => {
+                        totals[pos] = grouped[pos].reduce((sum, r) => sum + (r.vote_count || 0), 0);
+                    });
+                    
+                    grid.innerHTML = Object.keys(grouped).map(position => {
+                        const positionResults = grouped[position].sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
+                        const total = totals[position];
+                        const winner = positionResults[0];
+                        
+                        return `
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">${position}</div>
+                                    ${positionResults[0]?.election_type ? `<span class="badge badge-primary">${positionResults[0].election_type}</span>` : ''}
+                                </div>
+                                <div class="card-body">
+                                    ${positionResults.map((result, idx) => {
+                                        const percentage = total > 0 ? ((result.vote_count || 0) / total * 100).toFixed(1) : 0;
+                                        return `
+                                            <div style="margin-bottom: 1rem;">
+                                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                                    <span><strong>${result.name}</strong> ${result.party ? `(${result.party})` : ''}</span>
+                                                    <span>${result.vote_count || 0} votes (${percentage}%)</span>
+                                                </div>
+                                                <div style="height: 8px; background: var(--bg-color); border-radius: 4px; overflow: hidden;">
+                                                    <div style="height: 100%; background: ${idx === 0 ? 'var(--success-color)' : 'var(--primary-color)'}; width: ${percentage}%;"></div>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                    ${winner && winner.vote_count > 0 ? `
+                                        <div class="divider" style="margin: 1rem 0;"></div>
+                                        <div style="text-align: center; padding: 1rem; background: var(--bg-color); border-radius: 8px;">
+                                            <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Winner</div>
+                                            <div style="font-size: 1.25rem; font-weight: 600; color: var(--success-color);">
+                                                <i class="fas fa-trophy"></i> ${winner.name}
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        // Add/Edit Candidate
+        document.getElementById('candidateForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Saving...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/admin/candidates', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Candidate saved successfully!');
+                    this.reset();
+                    editingCandidateId = null;
+                    loadCandidates();
+                    loadStats();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error saving candidate');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        // Edit Candidate
+        async function editCandidate(id) {
+            const data = await apiCall(`/api/admin/candidates`);
+            if (data.success) {
+                const candidate = data.candidates.find(c => c.id === id);
+                if (candidate) {
+                    editingCandidateId = id;
+                    document.getElementById('candidateName').value = candidate.name || '';
+                    document.getElementById('candidatePosition').value = candidate.position || '';
+                    document.getElementById('candidateCourse').value = candidate.course || '';
+                    document.getElementById('candidateYear').value = candidate.year_level || '';
+                    document.getElementById('candidateElectionType').value = candidate.election_type || '';
+                    document.getElementById('candidateParty').value = candidate.party || '';
+                    document.querySelector('textarea[name="achievements"]').value = candidate.achievements || '';
+                    
+                    // Scroll to form
+                    document.getElementById('candidateForm').scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        }
+
+        // Delete Candidate
+        async function deleteCandidate(id) {
+            if (!confirm('Are you sure you want to delete this candidate?')) return;
+            
+            const data = await apiCall(`/api/admin/candidates/${id}`, { method: 'DELETE' });
+            if (data.success) {
+                alert('Candidate deleted successfully!');
+                loadCandidates();
+                loadStats();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        }
+
+        // Toggle User Admin
+        async function toggleUserAdmin(userId) {
+            if (!confirm('Are you sure you want to change this user\'s admin status?')) return;
+            
+            const data = await apiCall(`/api/admin/users/${userId}/toggle_admin`, { method: 'POST' });
+            if (data.success) {
+                alert('User admin status updated!');
+                loadUsers();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        }
+
+        // Delete User
+        async function deleteUser(userId, username) {
+            if (!confirm(`Are you sure you want to delete user "${username}"? This will also delete all their votes. This action cannot be undone.`)) return;
+            
+            const data = await apiCall(`/api/admin/users/${userId}`, { method: 'DELETE' });
+            if (data.success) {
+                alert('User deleted successfully!');
+                loadUsers();
+                loadStats();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        }
+
+        // Reset All Votes
+        async function resetAllVotes() {
+            if (!confirm('WARNING: This will permanently delete ALL voting data. This action cannot be undone!\n\nAre you absolutely sure you want to reset all votes?')) return;
+            
+            // Double confirmation
+            if (!confirm('This is your final warning. All votes will be permanently deleted. Continue?')) return;
+            
+            const btn = document.getElementById('resetVotesBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Resetting...';
+            btn.disabled = true;
+            
+            try {
+                const data = await apiCall('/api/admin/reset-votes', { method: 'POST' });
+                if (data.success) {
+                    alert('All votes have been reset successfully!');
+                    loadStats();
+                    loadResults();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error resetting votes: ' + error.message);
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // Save Election
+        document.getElementById('electionForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Saving...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/admin/elections', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Election schedule saved successfully!');
+                    loadElections();
+                    loadStats();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error saving election schedule');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        // Section Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.dashboard-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            const section = document.getElementById(sectionId + '-section');
+            if (section) {
+                section.style.display = 'block';
+                
+                // Load data when section is shown
+                if (sectionId === 'candidates') loadCandidates();
+                else if (sectionId === 'users') loadUsers();
+                else if (sectionId === 'results') loadResults();
+            }
+            
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        // File upload preview
+        document.getElementById('photo-upload')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const label = document.querySelector('.file-upload-label span');
+                label.textContent = file.name;
+            }
+        });
+
+        // Search functionality
+        document.querySelectorAll('.search-input').forEach(input => {
+            input.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                // Implement search filtering here if needed
+            });
+        });
+    </script>
+</body>
+</html>
